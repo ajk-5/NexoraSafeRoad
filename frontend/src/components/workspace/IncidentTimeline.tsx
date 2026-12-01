@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useMemo } from "react";
 
 import { buildTimeline } from "../../domain/timeline";
@@ -9,7 +10,7 @@ import { Card } from "../ui";
 export function IncidentTimeline({ incident }: { incident: Incident }) {
   const events = useMemo(() => buildTimeline(incident), [incident]);
   return (
-    <Card title="Activity" icon="activity" className="timeline-card">
+    <Card title={t("Activity")} icon="activity" className="timeline-card">
       <ol className="timeline">
         {events.map((event) => (
           <li key={event.key} className={`timeline-item tl-${event.tone}`}>
@@ -23,7 +24,7 @@ export function IncidentTimeline({ incident }: { incident: Incident }) {
                 {formatTime(event.at)}
               </time>
             ) : (
-              <span className="timeline-time now">Now</span>
+              <span className="timeline-time now">{t("Now")}</span>
             )}
           </li>
         ))}

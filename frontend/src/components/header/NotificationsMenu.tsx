@@ -1,6 +1,8 @@
+import { t } from "../../i18n/messages";
 import { Link } from "react-router";
 
 import { incidentTitle } from "../../domain/incidents";
+import { sortAlerts } from "../../domain/alerts";
 import { incidentReference, locationLabel, timeAgo } from "../../format";
 import { SEVERITY_LABELS } from "../../labels";
 import { homePath, workspacePath } from "../../paths";
@@ -31,8 +33,8 @@ function useNotifications(operator: Operator): { items: Item[]; count: number; e
       items.push({
         key: "mine",
         to: workspacePath(operator.role, operator.currentIncidentId),
-        title: `${incidentReference(operator.currentIncidentId)} is assigned to you`,
-        detail: mine ? `${incidentTitle(mine)} · ${locationLabel(mine)}` : "Open it to review",
+        title: t("{0} is assigned to you", incidentReference(operator.currentIncidentId)),
+        detail: mine ? `${incidentTitle(mine)} · ${locationLabel(mine)}` : t("Open it to review"),
         urgent: true,
       });
     }
@@ -40,25 +42,25 @@ function useNotifications(operator: Operator): { items: Item[]; count: number; e
       items.push({
         key: "waiting",
         to: `${homePath(operator.role)}?filter=waiting`,
-        title: `${waiting.length} incident${waiting.length === 1 ? "" : "s"} waiting for an operator`,
+        title: t("{0} incident{1} waiting for an operator", waiting.length, waiting.length === 1 ? "" : "s"),
         detail:
           operator.status === "PAUSED"
-            ? "You are paused. Resume to receive incidents."
-            : "They are assigned automatically to the next available operator.",
+            ? t("You are paused. Resume to receive incidents.")
+            : t("They are assigned automatically to the next available operator."),
       });
     }
     const unopenedMine = mine?.status === "ASSIGNED" ? 1 : 0;
-    return { items, count: waiting.length + unopenedMine, empty: "Nothing needs your attention." };
+    return { items, count: waiting.length + unopenedMine, empty: t("Nothing needs your attention.") };
   }
 
-  const fresh = (alerts.data ?? []).filter((a) => a.status === "SENT");
-  const current = (alerts.data ?? []).find((a) => a.canUpdate);
+  const fresh = sortAlerts((alerts.data ?? []).filter((a) => a.status === "SENT"));
+  const ongoing = (alerts.data ?? []).filter((a) => a.canUpdate);
   const items: Item[] = [];
-  if (current) {
+  for (const current of ongoing) {
     items.push({
-      key: "current",
+      key: `current-${current.id}`,
       to: workspacePath(operator.role, current.incidentId),
-      title: `Your intervention: ${current.incidentReference}`,
+      title: t("Your intervention: {0}", current.incidentReference),
       detail: locationLabel(current),
     });
   }
@@ -66,18 +68,18 @@ function useNotifications(operator: Operator): { items: Item[]; count: number; e
     items.push({
       key: `alert-${alert.id}`,
       to: workspacePath(operator.role, alert.incidentId),
-      title: `New alert ${alert.incidentReference} · ${SEVERITY_LABELS[alert.severity]} severity`,
+      title: t("New alert {0} · {1} severity", alert.incidentReference, SEVERITY_LABELS[alert.severity]),
       detail: `${locationLabel(alert)} · ${timeAgo(alert.sentAt, now)}`,
       urgent: alert.severity === "HIGH",
     });
   }
-  return { items, count: fresh.length, empty: "No new alerts for your service." };
+  return { items, count: fresh.length, empty: t("No new alerts for your service.") };
 }
 
 export function NotificationsMenu({ operator }: { operator: Operator }) {
   const { open, toggle, close, rootRef, buttonRef } = usePopover();
   const { items, count, empty } = useNotifications(operator);
-  const label = count === 0 ? "Notifications" : `Notifications, ${count} need${count === 1 ? "s" : ""} attention`;
+  const label = count === 0 ? "Notifications" : t("Notifications, {0} need{1} attention", count, count === 1 ? "s" : "");
 
   return (
     <div className="menu" ref={rootRef}>
@@ -100,7 +102,7 @@ export function NotificationsMenu({ operator }: { operator: Operator }) {
       </button>
       {open && (
         <div className="menu-panel" id="notifications-panel" role="region" aria-label="Notifications">
-          <div className="menu-heading section-title">Needs attention</div>
+          <div className="menu-heading section-title">{t("Needs attention")}</div>
           {items.length === 0 ? (
             <div className="menu-empty">{empty}</div>
           ) : (

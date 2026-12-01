@@ -1,7 +1,8 @@
+import { t } from "../../i18n/messages";
 /** The workspace's shape while the incident loads, so nothing jumps when it arrives. */
 export function WorkspaceSkeleton() {
   return (
-    <div className="workspace" role="status" aria-label="Loading incident">
+    <div className="workspace" role="status" aria-label={t("Loading incident")}>
       <div className="skeleton" style={{ height: 96 }} />
       <div className="workspace-grid">
         <div className="ws-col ws-col-main">

@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useConnection } from "../../services/connection";
 import { useNow } from "../../services/useNow";
 import { Icon } from "../Icon";
@@ -18,18 +19,18 @@ export function ConnectionStatus() {
   let label: string;
   if (failing) {
     tone = "lost";
-    label = "Connection lost — data may be outdated";
+    label = t("Connection lost — data may be outdated");
   } else if (lastOk === null) {
     tone = "pending";
-    label = "Connecting…";
+    label = t("Connecting…");
   } else if (age !== null && age > STALE_MS) {
     tone = "stale";
-    label = "Data may be outdated";
+    label = t("Data may be outdated");
   } else {
     tone = "ok";
-    label = "Live";
+    label = t("Live");
   }
-  const detail = lastOk === null ? "No data received yet" : `Last update ${Math.max(0, Math.round((age ?? 0) / 1000))} s ago`;
+  const detail = lastOk === null ? t("No data received yet") : t("Last update {0} s ago", Math.max(0, Math.round((age ?? 0) / 1000)));
 
   return (
     <div className={`connection connection-${tone}`} title={detail} role="status">

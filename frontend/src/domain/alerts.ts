@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 // The service operator's queue: alerts sent to their service (Police, Ambulance...).
 import type { Alert, Operator } from "../types/api";
 import { SEVERITY_RANK } from "./incidents";
@@ -6,7 +7,7 @@ export type AlertFilter = "new" | "mine" | "all";
 
 export const ALERT_FILTERS: AlertFilter[] = ["new", "mine", "all"];
 
-export const ALERT_FILTER_LABELS: Record<AlertFilter, string> = { new: "New", mine: "Mine", all: "All" };
+export const ALERT_FILTER_LABELS: Record<AlertFilter, string> = { new: t("New"), mine: t("Mine"), all: t("All") };
 
 /** Accepted by me, whether still running or resolved. */
 export function isMyAlert(alert: Alert, operator: Pick<Operator, "displayName">): boolean {

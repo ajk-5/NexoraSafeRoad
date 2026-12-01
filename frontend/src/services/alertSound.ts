@@ -1,3 +1,14 @@
+import type { Severity } from "../types/api";
+
+export const ALERT_SOUND_PATTERNS = {
+  LOW: { spacing: 0.65 },
+  MEDIUM: { spacing: 0.4 },
+  HIGH: { spacing: 0.24 },
+} as const satisfies Record<Severity, { spacing: number }>;
+
+const TONE_FREQUENCY = 740;
+const PULSE_COUNT = 6;
+
 let context: AudioContext | undefined;
 const playing = new Set<OscillatorNode>();
 
@@ -21,28 +32,29 @@ export function stopSound(): void {
   playing.clear();
 }
 
-/** Three distinct alternating high/low bursts, with a short envelope to avoid clicks. */
-export function playAlertSound(volume: number): boolean {
+/** Every severity uses the same six sharp tones; only their tempo changes. */
+export function playAlertSound(volume: number, severity: Severity = "HIGH"): boolean {
   if (!context || !soundReady()) return false;
   stopSound();
   const level = Math.max(0, Math.min(1, volume));
   if (level === 0) return true;
-  for (let i = 0; i < 6; i += 1) {
+  const pattern = ALERT_SOUND_PATTERNS[severity];
+  for (let i = 0; i < PULSE_COUNT; i += 1) {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    const start = context.currentTime + i * 0.24;
-    oscillator.type = "square";
-    oscillator.frequency.setValueAtTime(i % 2 === 0 ? 880 : 1320, start);
+    const start = context.currentTime + i * pattern.spacing;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(TONE_FREQUENCY, start);
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(level * 0.16, start + 0.015);
-    gain.gain.setValueAtTime(level * 0.16, start + 0.16);
-    gain.gain.linearRampToValueAtTime(0, start + 0.21);
+    gain.gain.linearRampToValueAtTime(level * 0.16, start + 0.005);
+    gain.gain.setValueAtTime(level * 0.16, start + 0.14);
+    gain.gain.linearRampToValueAtTime(0, start + 0.18);
     oscillator.connect(gain);
     gain.connect(context.destination);
     playing.add(oscillator);
     oscillator.onended = () => { playing.delete(oscillator); oscillator.disconnect(); gain.disconnect(); };
     oscillator.start(start);
-    oscillator.stop(start + 0.22);
+    oscillator.stop(start + 0.19);
   }
   return true;
 }

@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import {
   ALERT_STATUS_LABELS,
   INCIDENT_STATUS_HELP,
@@ -22,7 +23,7 @@ export function SeverityBadge({ severity, large = false }: { severity: Severity;
         ))}
       </span>
       {SEVERITY_LABELS[severity]}
-      <span className="visually-hidden"> severity</span>
+      <span className="visually-hidden"> {t("severity")}</span>
     </span>
   );
 }
@@ -89,7 +90,7 @@ export function OperatorStatusBadge({ status }: { status: OperatorStatus }) {
 }
 
 /** Marks information that comes from the AI and has not been verified by a person. */
-export function AiTag({ children = "AI" }: { children?: string }) {
+export function AiTag({ children = t("AI") }: { children?: string }) {
   return (
     <span className="ai-tag">
       <Icon name="sparkles" size="sm" />

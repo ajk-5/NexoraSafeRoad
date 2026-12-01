@@ -1,7 +1,7 @@
 """Who handles what.
 
-An admin reviews one incident at a time and a service operator handles one
-intervention at a time. This module distributes waiting incidents to available
+An admin reviews one incident at a time. Police can coordinate several active
+interventions. This module distributes waiting incidents to available
 admins, locks them, and releases them again when the admin disappears.
 
 Concurrency: rows are claimed with SELECT ... FOR UPDATE SKIP LOCKED and operator
@@ -40,22 +40,22 @@ _SEVERITY_ORDER = case(
 )
 
 
-def current_incident_id(db: Session, operator: Operator) -> int | None:
-    """The incident this operator is working on, if any."""
+def current_incident_ids(db: Session, operator: Operator) -> list[int]:
+    """Open work, oldest claim first so the default workspace is stable."""
     if operator.is_admin:
         stmt = select(Incident.id).where(
             Incident.assigned_admin_id == operator.id, Incident.status.in_(LOCKED_STATUSES)
-        )
+        ).order_by(Incident.id)
     else:
         stmt = select(Alert.incident_id).where(
             Alert.assigned_operator_id == operator.id, Alert.status.in_(ACTIVE_ALERT_STATUSES)
-        )
-    return db.scalar(stmt.limit(1))
+        ).order_by(Alert.accepted_at, Alert.id)
+    return list(db.scalars(stmt))
 
 
 def available_status(db: Session, operator: Operator) -> OperatorStatus:
     """The status of a connected, unpaused operator: BUSY if they still hold work."""
-    return OperatorStatus.BUSY if current_incident_id(db, operator) else OperatorStatus.ACTIVE
+    return OperatorStatus.BUSY if current_incident_ids(db, operator) else OperatorStatus.ACTIVE
 
 
 def set_status(
@@ -112,6 +112,7 @@ def assign_waiting_incidents(db: Session, now: datetime | None = None) -> list[I
         incident.status = IncidentStatus.ASSIGNED
         incident.assigned_admin = admin
         incident.locked_at = now
+        incident.review_started_at = now
         touch(incident, now)
         admin.status = OperatorStatus.BUSY
         admin.last_assigned_at = now

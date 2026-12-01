@@ -22,7 +22,7 @@ from .database import Base, SessionLocal, add_missing_columns, engine, utcnow
 from .errors import ServiceError
 from .routes import alerts, auth, incidents, live, operators, statistics, training
 from .seed import seed_demo_operators, seed_model_registry, upgrade_demo_operator_names
-from .services import assignment_service, station_service, training_service
+from .services import assignment_service, location_service, station_service, training_service
 
 log = logging.getLogger("saferoad.backend")
 
@@ -47,6 +47,16 @@ async def sweep_forever() -> None:
             log.exception("Timeout sweep failed")
 
 
+async def resolve_locations_forever() -> None:
+    """Enrich addresses independently of incident assignment and dispatch."""
+    while True:
+        try:
+            await asyncio.to_thread(location_service.enrich_next_location)
+        except Exception:
+            log.exception("Incident address enrichment failed")
+        await asyncio.sleep(2)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if len(config.AI_API_KEY) < 32:
@@ -63,11 +73,13 @@ async def lifespan(app: FastAPI):
             seed_demo_operators(db)
         upgrade_demo_operator_names(db)
     sweeper = asyncio.create_task(sweep_forever()) if config.SWEEP_INTERVAL > 0 else None
+    locations = asyncio.create_task(resolve_locations_forever())
     yield
-    if sweeper:
-        sweeper.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await sweeper
+    for task in (sweeper, locations):
+        if task:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
 
 
 app = FastAPI(title="Nexora SafeRoad API", lifespan=lifespan)

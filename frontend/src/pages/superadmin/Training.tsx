@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useMemo, useRef, useState, type DragEvent, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -32,14 +33,14 @@ export function SuperadminTraining() {
       {overview.data && !overview.data.worker?.online && <WorkerNotice />}
       <Tabs
         idBase="training"
-        label="AI and training data"
+        label={t("AI and training data")}
         value={tab}
         onChange={setTab}
         tabs={[
-          { key: "models", label: "Models", icon: "cpu" },
-          { key: "train", label: "Datasets & training", icon: "upload" },
-          { key: "jobs", label: "Training jobs", icon: "activity" },
-          { key: "review", label: "Prediction review", icon: "check" },
+          { key: "models", label: t("Models"), icon: "cpu" },
+          { key: "train", label: t("Datasets & training"), icon: "upload" },
+          { key: "jobs", label: t("Training jobs"), icon: "activity" },
+          { key: "review", label: t("Prediction review"), icon: "check" },
         ]}
       >
         {tab === "models" && (
@@ -68,8 +69,8 @@ export function SuperadminTraining() {
 
 function WorkerNotice() {
   return (
-    <Notice tone="warning" title="No training worker is running">
-      Jobs wait in the queue until one starts. On the machine with the GPU, from the repository root, run{" "}
+    <Notice tone="warning" title={t("No training worker is running")}>
+      {t("Jobs wait in the queue until one starts. On the machine with the GPU, from the repository root, run")}{" "}
       <code>.venv\Scripts\python -m ai.trainer --backend http://localhost:8000</code>
     </Notice>
   );
@@ -84,12 +85,12 @@ function ModelsPanel({ models, error, onRetry, onActivated }: { models: AIModel[
   const compared = (models ?? []).filter((m) => m.map50 !== null);
 
   return (
-    <Card title="Models" icon="cpu" flush>
+    <Card title={t("Models")} icon="cpu" flush>
       <DataView data={models} error={error} onRetry={onRetry}>
         {(list) =>
           list.length === 0 ? (
-            <EmptyState icon="cpu" title="No model yet">
-              The pretrained model is registered when the backend first starts.
+            <EmptyState icon="cpu" title={t("No model yet")}>
+              {t("The pretrained model is registered when the backend first starts.")}
             </EmptyState>
           ) : (
             <>
@@ -108,15 +109,15 @@ function ModelsPanel({ models, error, onRetry, onActivated }: { models: AIModel[
               )}
               <div className="table-wrap">
                 <table className="table">
-                  <caption className="visually-hidden">Models</caption>
+                  <caption className="visually-hidden">{t("Models")}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Model</th>
+                      <th scope="col">{t("Model")}</th>
                       <th scope="col">mAP50</th>
-                      <th scope="col">Precision</th>
-                      <th scope="col">Recall</th>
+                      <th scope="col">{t("Precision")}</th>
+                      <th scope="col">{t("Recall")}</th>
                       <th scope="col">Classes</th>
-                      <th scope="col">Added</th>
+                      <th scope="col">{t("Added")}</th>
                       <th scope="col">
                         <span className="visually-hidden">Actions</span>
                       </th>
@@ -127,9 +128,9 @@ function ModelsPanel({ models, error, onRetry, onActivated }: { models: AIModel[
                       <tr key={model.id}>
                         <td>
                           <span className="strong">{model.name}</span>
-                          {model.isActive && <span className="badge status-badge tone-done model-active"><span className="dot" aria-hidden="true" />Active</span>}
+                          {model.isActive && <span className="badge status-badge tone-done model-active"><span className="dot" aria-hidden="true" />{t("Active")}</span>}
                           <span className="cell-sub">
-                            {model.source === "PRETRAINED" ? "Pretrained" : "Trained here"}
+                            {model.source === "PRETRAINED" ? t("Pretrained") : t("Trained here")}
                             {model.metricsNote && ` · ${model.metricsNote}`}
                           </span>
                         </td>
@@ -143,7 +144,7 @@ function ModelsPanel({ models, error, onRetry, onActivated }: { models: AIModel[
                         <td className="actions">
                           {!model.isActive && (
                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setActivating(model)}>
-                              Use for detection
+                              {t("Use for detection")}
                             </button>
                           )}
                         </td>
@@ -197,14 +198,14 @@ function DatasetsPanel({
   onUploaded: () => void;
 }) {
   return (
-    <Card title="Datasets" icon="file">
+    <Card title={t("Datasets")} icon="file">
       <div className="stack">
         <DatasetUpload onUploaded={onUploaded} />
         <DataView data={datasets} error={error} onRetry={onRetry}>
           {(list) =>
             list.length === 0 ? (
-              <EmptyState compact icon="file" title="No dataset yet">
-                Upload a YOLO-format zip to train on.
+              <EmptyState compact icon="file" title={t("No dataset yet")}>
+                {t("Upload a YOLO-format zip to train on.")}
               </EmptyState>
             ) : (
               <ul className="dataset-list">
@@ -215,11 +216,11 @@ function DatasetsPanel({
                       <span className="small muted">{timeAgo(dataset.createdAt)}</span>
                     </div>
                     <div className="small muted">
-                      {dataset.trainImages} train · {dataset.valImages} validation · {dataset.testImages} test images · {formatBytes(dataset.sizeBytes)}
+                      {dataset.trainImages} {t("train ·")} {dataset.valImages} validation · {dataset.testImages} {t("test images ·")} {formatBytes(dataset.sizeBytes)}
                     </div>
                     <ClassChips names={dataset.classNames} detector={dataset.detectorClasses} />
                     {dataset.detectorClasses.length === 0 && (
-                      <p className="error-text">No accident, fire or overturned class: the detector would ignore what this teaches.</p>
+                      <p className="error-text">{t("No accident, fire or overturned class: the detector would ignore what this teaches.")}</p>
                     )}
                   </li>
                 ))}
@@ -301,10 +302,10 @@ function DatasetUpload({ onUploaded }: { onUploaded: () => void }) {
           </span>
         ) : (
           <span>
-            <strong>Drop a dataset zip here</strong> or click to choose a file
+            <strong>{t("Drop a dataset zip here")}</strong> {t("or click to choose a file")}
           </span>
         )}
-        <span className="small muted">YOLO format, e.g. a Roboflow “YOLOv8” export: data.yaml with train/ and valid/ folders.</span>
+        <span className="small muted">{t("YOLO format, e.g. a Roboflow “YOLOv8” export: data.yaml with train/ and valid/ folders.")}</span>
       </label>
       {problem && (
         <Notice tone="error" live="alert">
@@ -314,12 +315,12 @@ function DatasetUpload({ onUploaded }: { onUploaded: () => void }) {
       {file && (
         <div className="upload-row">
           <label className="field grow">
-            <span className="field-label">Name (optional)</span>
+            <span className="field-label">{t("Name (optional)")}</span>
             <input className="input" placeholder={file.name.replace(/\.zip$/i, "")} value={name} onChange={(event) => setName(event.target.value)} maxLength={100} disabled={uploading} />
           </label>
           <button type="submit" className="btn btn-primary" disabled={uploading}>
             <Icon name="upload" size="sm" />
-            Upload
+            {t("Upload")}
           </button>
         </div>
       )}
@@ -328,19 +329,19 @@ function DatasetUpload({ onUploaded }: { onUploaded: () => void }) {
           <div className="progress" aria-hidden="true">
             <span style={{ width: `${Math.round(state.progress * 100)}%` }} />
           </div>
-          <span className="small muted">{state.progress >= 1 ? "Checking the dataset on the server…" : `Uploading… ${percent(state.progress)}`}</span>
+          <span className="small muted">{state.progress >= 1 ? t("Checking the dataset on the server…") : t("Uploading… {0}", percent(state.progress))}</span>
         </div>
       )}
       {state.kind === "failed" && (
         <Notice
           tone="error"
-          title="Upload failed"
+          title={t("Upload failed")}
           live="alert"
           actions={
             file && (
               <button type="button" className="btn btn-secondary btn-sm" onClick={() => void upload()}>
                 <Icon name="refresh" size="sm" />
-                Retry
+                {t("Retry")}
               </button>
             )
           }
@@ -350,7 +351,7 @@ function DatasetUpload({ onUploaded }: { onUploaded: () => void }) {
       )}
       {state.kind === "done" && (
         <Notice tone="success" live="status">
-          “{state.name}” uploaded and checked.
+          “{state.name}{t("” uploaded and checked.")}
         </Notice>
       )}
     </form>
@@ -373,9 +374,9 @@ function NewJobPanel({ datasets, models, overview }: { datasets: TrainingDataset
 
   if (datasets.length === 0) {
     return (
-      <Card title="Start training" icon="activity">
-        <EmptyState compact icon="upload" title="Upload a dataset first">
-          Training needs at least one dataset.
+      <Card title={t("Start training")} icon="activity">
+        <EmptyState compact icon="upload" title={t("Upload a dataset first")}>
+          {t("Training needs at least one dataset.")}
         </EmptyState>
       </Card>
     );
@@ -412,10 +413,10 @@ function NewJobPanel({ datasets, models, overview }: { datasets: TrainingDataset
   };
 
   return (
-    <Card title="Start training" icon="activity">
+    <Card title={t("Start training")} icon="activity">
       <form className="stack" onSubmit={(event) => void submit(event)}>
         <label className="field">
-          <span className="field-label">Dataset</span>
+          <span className="field-label">{t("Dataset")}</span>
           <select className="select" value={dataset?.id} onChange={(event) => setDatasetId(Number(event.target.value))}>
             {datasets.map((d) => (
               <option key={d.id} value={d.id}>
@@ -425,17 +426,17 @@ function NewJobPanel({ datasets, models, overview }: { datasets: TrainingDataset
           </select>
         </label>
         <label className="field">
-          <span className="field-label">Start from</span>
+          <span className="field-label">{t("Start from")}</span>
           <select className="select" value={chosenBase} onChange={(event) => setBase(event.target.value)}>
-            <optgroup label="Our models (fine-tune)">
+            <optgroup label={t("Our models (fine-tune)")}>
               {models.map((m) => (
                 <option key={m.id} value={`model:${m.id}`}>
                   {m.name}
-                  {m.isActive ? " (active)" : ""}
+                  {m.isActive ? t(" (active)") : ""}
                 </option>
               ))}
             </optgroup>
-            <optgroup label="Start fresh from a general model">
+            <optgroup label={t("Start fresh from a general model")}>
               {STOCK_CHECKPOINTS.map((c) => (
                 <option key={c.value} value={`checkpoint:${c.value}`}>
                   {c.label}
@@ -447,24 +448,24 @@ function NewJobPanel({ datasets, models, overview }: { datasets: TrainingDataset
         <label className="check">
           <input type="checkbox" checked={useFalseAlarms} onChange={(event) => setUseFalseAlarms(event.target.checked)} />
           <span>
-            Learn from false alarms: frames of the {falseAlarms} incident{falseAlarms === 1 ? "" : "s"} operators rejected
+            {t("Learn from false alarms: frames of the {0} incident{1} operators rejected", falseAlarms, falseAlarms === 1 ? "" : "s")}
           </span>
         </label>
         <label className={`check${canUseConfirmed ? "" : " disabled"}`}>
           <input type="checkbox" checked={useConfirmed && canUseConfirmed} onChange={(event) => setUseConfirmed(event.target.checked)} disabled={!canUseConfirmed} />
           <span>
-            Add the {confirmed} confirmed accident{confirmed === 1 ? "" : "s"}, with boxes drawn by the active model
-            {!canUseConfirmed && " (needs a dataset with an accident class)"}
+            {t("Add the {0} confirmed accident{1}, with boxes drawn by the active model", confirmed, confirmed === 1 ? "" : "s")}
+            {!canUseConfirmed && t(" (needs a dataset with an accident class)")}
           </span>
         </label>
-        <Disclosure summary={`Advanced settings · ${epochs} epochs, ${imageSize}px, batch ${batch}`} icon="cpu">
+        <Disclosure summary={t("Advanced settings · {0} epochs, {1}px, batch {2}", epochs, imageSize, batch)} icon="cpu">
           <div className="field-row">
             <label className="field">
-              <span className="field-label">Epochs</span>
+              <span className="field-label">{t("Epochs")}</span>
               <input className="input" type="number" min={1} max={500} value={epochs} onChange={(event) => setEpochs(Number(event.target.value))} required />
             </label>
             <label className="field">
-              <span className="field-label">Image size</span>
+              <span className="field-label">{t("Image size")}</span>
               <select className="select" value={imageSize} onChange={(event) => setImageSize(Number(event.target.value))}>
                 {IMAGE_SIZES.map((size) => (
                   <option key={size} value={size}>
@@ -474,7 +475,7 @@ function NewJobPanel({ datasets, models, overview }: { datasets: TrainingDataset
               </select>
             </label>
             <label className="field">
-              <span className="field-label">Batch</span>
+              <span className="field-label">{t("Batch")}</span>
               <input className="input" type="number" min={1} max={128} value={batch} onChange={(event) => setBatch(Number(event.target.value))} required />
             </label>
           </div>
@@ -486,9 +487,9 @@ function NewJobPanel({ datasets, models, overview }: { datasets: TrainingDataset
         )}
         <button type="submit" className="btn btn-primary btn-lg" disabled={busy}>
           {busy && <span className="spinner" aria-hidden="true" />}
-          {busy ? "Starting…" : "Start training"}
+          {busy ? t("Starting…") : t("Start training")}
         </button>
-        <p className="field-hint">A new model is never used automatically: you compare it and choose.</p>
+        <p className="field-hint">{t("A new model is never used automatically: you compare it and choose.")}</p>
       </form>
     </Card>
   );
@@ -499,26 +500,26 @@ function NewJobPanel({ datasets, models, overview }: { datasets: TrainingDataset
 function JobsPanel({ jobs, error, onRetry }: { jobs: TrainingJob[] | undefined; error: string | null; onRetry: () => void }) {
   const navigate = useNavigate();
   return (
-    <Card title="Training jobs" icon="activity" flush>
+    <Card title={t("Training jobs")} icon="activity" flush>
       <DataView data={jobs} error={error} onRetry={onRetry}>
         {(list) =>
           list.length === 0 ? (
-            <EmptyState icon="activity" title="No training job yet">
-              Start one from “Datasets & training”.
+            <EmptyState icon="activity" title={t("No training job yet")}>
+              {t("Start one from “Datasets & training”.")}
             </EmptyState>
           ) : (
             <div className="table-wrap">
               <table className="table interactive">
-                <caption className="visually-hidden">Training jobs</caption>
+                <caption className="visually-hidden">{t("Training jobs")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Job</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Dataset</th>
-                    <th scope="col">Started from</th>
-                    <th scope="col">Progress</th>
-                    <th scope="col">Best mAP50</th>
-                    <th scope="col">Created</th>
+                    <th scope="col">{t("Job")}</th>
+                    <th scope="col">{t("Status")}</th>
+                    <th scope="col">{t("Dataset")}</th>
+                    <th scope="col">{t("Started from")}</th>
+                    <th scope="col">{t("Progress")}</th>
+                    <th scope="col">{t("Best mAP50")}</th>
+                    <th scope="col">{t("Created")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -575,27 +576,26 @@ function PredictionReview({ overview }: { overview: TrainingOverview | undefined
   const toReview = (incidents.data ?? []).filter((i) => i.status !== "DECLINED" && i.alerts.length === 0 && i.confirmedAt === null).length;
 
   return (
-    <Card title="Prediction review" icon="check" flush>
+    <Card title={t("Prediction review")} icon="check" flush>
       <div className="card-body stack">
         <p className="muted">
-          Every incident is an AI prediction. Operators mark it correct (confirm the accident) or incorrect (reject a false alarm) in the
-          workspace; those verdicts are the labels training jobs use.
-          {overview && ` The server counts ${overview.feedback.falseAlarms} false alarm${overview.feedback.falseAlarms === 1 ? "" : "s"} and ${overview.feedback.confirmed} confirmed accident${overview.feedback.confirmed === 1 ? "" : "s"} with a clip.`}
+          {t("Every incident is an AI prediction. Operators mark it correct (confirm the accident) or incorrect (reject a false alarm) in the workspace; those verdicts are the labels training jobs use.")}
+          {overview && t(" The server counts {0} false alarm{1} and {2} confirmed accident{3} with a clip.", overview.feedback.falseAlarms, overview.feedback.falseAlarms === 1 ? "" : "s", overview.feedback.confirmed, overview.feedback.confirmed === 1 ? "" : "s")}
         </p>
         <div className="toolbar">
           <SegmentedControl
             label="Verdict"
             segments={[
-              { key: "all", label: "All reviewed" },
+              { key: "all", label: t("All reviewed") },
               { key: "confirmed", label: "Correct (accident)" },
-              { key: "rejected", label: "Incorrect (false alarm)" },
+              { key: "rejected", label: t("Incorrect (false alarm)") },
             ]}
             value={verdict}
             onChange={setVerdict}
           />
           {toReview > 0 && (
             <Link to="/superadmin/incidents" className="btn btn-ghost btn-sm">
-              {toReview} not reviewed yet
+              {toReview} {t("not reviewed yet")}
               <Icon name="chevronRight" size="sm" />
             </Link>
           )}
@@ -604,8 +604,8 @@ function PredictionReview({ overview }: { overview: TrainingOverview | undefined
       <DataView data={incidents.data} error={incidents.error} onRetry={incidents.reload}>
         {() =>
           shown.length === 0 ? (
-            <EmptyState icon="check" title="No reviewed prediction yet">
-              Operators build these labels when they confirm or reject incidents in their dashboard.
+            <EmptyState icon="check" title={t("No reviewed prediction yet")}>
+              {t("Operators build these labels when they confirm or reject incidents in their dashboard.")}
             </EmptyState>
           ) : (
             <ReviewTable incidents={shown} />
@@ -620,15 +620,15 @@ function ReviewTable({ incidents }: { incidents: Incident[] }) {
   return (
     <div className="table-wrap">
       <table className="table">
-        <caption className="visually-hidden">Reviewed predictions</caption>
+        <caption className="visually-hidden">{t("Reviewed predictions")}</caption>
         <thead>
           <tr>
             <th scope="col">Incident</th>
-            <th scope="col">AI prediction</th>
-            <th scope="col">Confidence</th>
-            <th scope="col">Operator verdict</th>
-            <th scope="col">Clip</th>
-            <th scope="col">Detected</th>
+            <th scope="col">{t("AI prediction")}</th>
+            <th scope="col">{t("Confidence")}</th>
+            <th scope="col">{t("Operator verdict")}</th>
+            <th scope="col">{t("Clip")}</th>
+            <th scope="col">{t("Detected")}</th>
           </tr>
         </thead>
         <tbody>
@@ -645,17 +645,17 @@ function ReviewTable({ incidents }: { incidents: Incident[] }) {
                 {incident.status === "DECLINED" ? (
                   <span className="verdict rejected">
                     <Icon name="x" size="sm" />
-                    False alarm
+                    {t("False alarm")}
                   </span>
                 ) : (
                   <span className="verdict confirmed">
                     <Icon name="check" size="sm" />
-                    Real accident
+                    {t("Real accident")}
                   </span>
                 )}
-                {incident.assignedAdmin && <span className="cell-sub">by {incident.assignedAdmin}</span>}
+                {incident.assignedAdmin && <span className="cell-sub">{t("by")} {incident.assignedAdmin}</span>}
               </td>
-              <td>{incident.videoUrl ? <a href={incident.videoUrl}>View clip</a> : <span className="subtle">None</span>}</td>
+              <td>{incident.videoUrl ? <a href={incident.videoUrl}>{t("View clip")}</a> : <span className="subtle">{t("None")}</span>}</td>
               <td className="nowrap">{formatDateTime(incident.detectedAt)}</td>
             </tr>
           ))}

@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import { useState } from "react";
 
 import { formatMetric } from "../format";
@@ -27,29 +28,29 @@ export function ActivateModelDialog({ model, active, onDone, onCancel }: { model
 
   return (
     <ConfirmDialog
-      title={`Use “${model.name}” for detection?`}
+      title={t("Use “{0}” for detection?", model.name)}
       icon="cpu"
-      confirmLabel="Use this model"
-      busyLabel="Switching…"
+      confirmLabel={t("Use this model")}
+      busyLabel={t("Switching…")}
       busy={busy}
       error={error}
       onConfirm={() => void activate()}
       onCancel={onCancel}
     >
       {warning && (
-        <Notice tone="warning" title="Lower score than the active model">
+        <Notice tone="warning" title={t("Lower score than the active model")}>
           {warning}
         </Notice>
       )}
       <dl className="summary-list">
         <dt>mAP50</dt>
         <dd>{formatMetric(model.map50)}</dd>
-        <dt>Recall</dt>
+        <dt>{t("Recall")}</dt>
         <dd>{formatMetric(model.recall)}</dd>
-        <dt>Replaces</dt>
-        <dd>{active?.name ?? "No active model"}</dd>
+        <dt>{t("Replaces")}</dt>
+        <dd>{active?.name ?? t("No active model")}</dd>
       </dl>
-      <p>The detector loads the active model when it next starts. Incidents already reported are not changed.</p>
+      <p>{t("The detector loads the active model when it next starts. Incidents already reported are not changed.")}</p>
     </ConfirmDialog>
   );
 }

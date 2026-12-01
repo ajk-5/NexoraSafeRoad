@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 // What the console derives from an incident: its title, where it sits in the queue, and which
 // decision the signed-in admin can take. Pure functions, so the rules are easy to test.
 import { INCIDENT_STATUS_LABELS, LOCKED_STATUSES, OPEN_INCIDENT_STATUSES, UNDECIDED_STATUSES } from "../labels";
@@ -28,19 +29,19 @@ export function isMine(incident: Incident, operator: Pick<Operator, "displayName
  * "Possible" stays until an admin confirms it: until then it is only the AI's suspicion.
  */
 export function incidentTitle(incident: Incident): string {
-  return capitalize(`${isConfirmed(incident) ? "" : "Possible "}${incidentKind(incident)}`);
+  return isConfirmed(incident) ? capitalize(incidentKind(incident)) : aiPrediction(incident);
 }
 
 /** What the AI predicts, always worded as a possibility: it never becomes a fact by itself. */
 export function aiPrediction(incident: Pick<Incident, "vehicles" | "fire" | "overturned">): string {
-  return `Possible ${incidentKind(incident)}`;
+  return t("Possible {0}", incidentKind(incident));
 }
 
 function incidentKind({ vehicles, fire, overturned }: Pick<Incident, "vehicles" | "fire" | "overturned">): string {
-  if (fire) return "accident with a vehicle fire";
-  if (overturned) return "accident with an overturned vehicle";
-  if (vehicles >= 2) return `collision · ${vehicles} vehicles`;
-  return vehicles === 1 ? "accident · 1 vehicle" : "road accident";
+  if (fire) return t("accident with a vehicle fire");
+  if (overturned) return t("accident with an overturned vehicle");
+  if (vehicles >= 2) return t("collision · {0} vehicles", vehicles);
+  return vehicles === 1 ? t("accident · 1 vehicle") : t("road accident");
 }
 
 function capitalize(text: string): string {
@@ -50,9 +51,9 @@ function capitalize(text: string): string {
 /** Why the AI flags possible injuries (backend `possible_injuries`), or null when it does not. */
 export function injuryFlagReason(incident: Pick<Incident, "people" | "fire" | "overturned">): string | null {
   const reasons = [
-    incident.people > 0 && (incident.people === 1 ? "a person is visible" : `${incident.people} people are visible`),
-    incident.fire && "a vehicle is on fire",
-    incident.overturned && "a vehicle is overturned",
+    incident.people > 0 && (incident.people === 1 ? t("a person is visible") : t("{0} people are visible", incident.people)),
+    incident.fire && t("a vehicle is on fire"),
+    incident.overturned && t("a vehicle is overturned"),
   ].filter((reason): reason is string => typeof reason === "string");
   return reasons.length === 0 ? null : capitalize(`${joinAnd(reasons)}.`);
 }
@@ -63,10 +64,10 @@ export type QueueFilter = "all" | "waiting" | "mine" | "high";
 export type QueueOrder = "priority" | "newest";
 
 export const QUEUE_FILTER_LABELS: Record<QueueFilter, string> = {
-  all: "All",
-  waiting: "Waiting",
-  mine: "Mine",
-  high: "High",
+  all: t("All"),
+  waiting: t("Waiting"),
+  mine: t("Mine"),
+  high: t("High"),
 };
 
 export function matchesQueueFilter(incident: Incident, filter: QueueFilter, operator: Pick<Operator, "displayName">): boolean {
@@ -129,7 +130,7 @@ export function reviewStage(incident: Incident): ReviewStage {
   return incident.confirmedAt === null ? { kind: "verify" } : { kind: "dispatch" };
 }
 
-export type ReviewAction = "confirm" | "reject" | "save" | "dispatch";
+export type ReviewAction = "confirm" | "reject" | "save" | "dispatch" | "reconsider";
 
 /** Only the actions valid in this state, for this admin. Dispatch needs a confirmed incident. */
 export function reviewActions(stage: ReviewStage): ReviewAction[] {
@@ -147,22 +148,22 @@ export function reviewActions(stage: ReviewStage): ReviewAction[] {
 export function severityExplanation(incident: Pick<Incident, "vehicles" | "people" | "fire" | "overturned" | "severity">): string | null {
   const { vehicles, people, fire, overturned } = incident;
   const high = [
-    fire && "a vehicle fire",
-    overturned && "an overturned vehicle",
-    people >= 2 && `${people} people`,
-    vehicles >= 3 && `${vehicles} vehicles`,
+    fire && t("a vehicle fire"),
+    overturned && t("an overturned vehicle"),
+    people >= 2 && t("{0} people", people),
+    vehicles >= 3 && t("{0} vehicles", vehicles),
   ].filter((reason): reason is string => typeof reason === "string");
-  const medium = [vehicles >= 2 && `${vehicles} vehicles`, people >= 1 && `${people} person`].filter(
+  const medium = [vehicles >= 2 && t("{0} vehicles", vehicles), people >= 1 && t("{0} person", people)].filter(
     (reason): reason is string => typeof reason === "string",
   );
   const computed: Severity = high.length > 0 ? "HIGH" : medium.length > 0 ? "MEDIUM" : "LOW";
   if (computed !== incident.severity) return null;
-  if (computed === "HIGH") return `High: the AI saw ${joinAnd(high)}.`;
-  if (computed === "MEDIUM") return `Medium: the AI saw ${joinAnd(medium)}.`;
-  return `Low: the AI saw ${vehicles === 1 ? "one vehicle and no people" : "no vehicles or people"}.`;
+  if (computed === "HIGH") return t("High: the AI saw {0}.", joinAnd(high));
+  if (computed === "MEDIUM") return t("Medium: the AI saw {0}.", joinAnd(medium));
+  return t("Low: the AI saw {0}.", vehicles === 1 ? t("one vehicle and no people") : t("no vehicles or people"));
 }
 
 function joinAnd(parts: string[]): string {
   if (parts.length <= 1) return parts.join("");
-  return `${parts.slice(0, -1).join(", ")} and ${parts.at(-1) ?? ""}`;
+  return t("{0} and {1}", parts.slice(0, -1).join(", "), parts.at(-1) ?? "");
 }

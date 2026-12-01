@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
@@ -98,21 +99,21 @@ function IdleWorkspace({ operator, waiting }: { operator: Operator; waiting: num
       </div>
       {paused ? (
         <>
-          <h2>You are paused</h2>
+          <h2>{t("You are paused")}</h2>
           <p>
-            You receive no new incidents while paused.
-            {waiting > 0 && ` ${waiting} incident${waiting === 1 ? " is" : "s are"} waiting for an operator.`}
+            {t("You receive no new incidents while paused.")}
+            {waiting > 0 && t(" {0} incident{1} waiting for an operator.", waiting, waiting === 1 ? " is" : "s are")}
           </p>
           <button type="button" className="btn btn-primary btn-lg" onClick={() => void resume()} disabled={busy}>
             <Icon name="play" />
-            {busy ? "Resuming…" : "Resume and receive incidents"}
+            {busy ? t("Resuming…") : t("Resume and receive incidents")}
           </button>
           {error && <p className="error-text" role="alert">{error}</p>}
         </>
       ) : (
         <>
-          <h2>You are available</h2>
-          <p>New incidents are assigned to you automatically and open here. Pick any incident in the queue to look at it.</p>
+          <h2>{t("You are available")}</h2>
+          <p>{t("New incidents are assigned to you automatically and open here. Pick any incident in the queue to look at it.")}</p>
         </>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useRef, useState } from "react";
 
 import { incidentReference } from "../../format";
@@ -36,7 +37,7 @@ export function AvailabilityControl({ operator, onUpdate }: Props) {
         try {
           await api.release(held);
         } catch (failure) {
-          setError(`You are paused, but ${incidentReference(held)} is still yours: ${errorMessage(failure)}`);
+          setError(t("You are paused, but {0} is still yours: {1}", incidentReference(held), errorMessage(failure)));
         }
         onUpdate(await api.me());
       }
@@ -77,13 +78,13 @@ export function AvailabilityControl({ operator, onUpdate }: Props) {
         aria-describedby={error ? "availability-error" : undefined}
       >
         <Icon name={paused ? "play" : "pause"} size="sm" />
-        {paused ? "Resume" : "Pause"}
+        {paused ? t("Resume") : t("Pause")}
       </button>
 
       {error && !asking && (
         <div className="header-popover-error" id="availability-error" role="alert">
           <span>{error}</span>
-          <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => setError(null)} aria-label="Dismiss">
+          <button type="button" className="btn btn-ghost btn-sm btn-icon" onClick={() => setError(null)} aria-label={t("Dismiss")}>
             <Icon name="x" size="sm" />
           </button>
         </div>
@@ -104,10 +105,10 @@ export function AvailabilityControl({ operator, onUpdate }: Props) {
       )}
       {asking && held !== null && !isAdmin && (
         <ConfirmDialog
-          title="Pause new alerts?"
+          title={t("Pause new alerts?")}
           icon="pause"
-          confirmLabel="Pause"
-          busyLabel="Pausing…"
+          confirmLabel={t("Pause")}
+          busyLabel={t("Pausing…")}
           busy={busy}
           error={error}
           onConfirm={() => void pause(false)}
@@ -117,9 +118,10 @@ export function AvailabilityControl({ operator, onUpdate }: Props) {
           }}
         >
           <p>
-            You keep your current intervention on <strong>{incidentReference(held)}</strong> and can finish it as usual.
+            {operator.currentIncidentIds.length > 1 ? t("Your {0} interventions stay assigned to you.", operator.currentIncidentIds.length)
+              : <>{t("You keep your intervention on")} <strong>{incidentReference(held)}</strong>.</>}
           </p>
-          <p>While paused, you cannot accept new alerts. Resume when you are ready.</p>
+          <p>{t("While paused, you cannot accept new alerts. Resume when you are ready.")}</p>
         </ConfirmDialog>
       )}
     </div>
@@ -144,7 +146,7 @@ function PauseWithIncidentDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
   return (
     <Modal
-      title={`Pause while handling ${reference}?`}
+      title={t("Pause while handling {0}?", reference)}
       icon="pause"
       initialFocus={cancelRef}
       onClose={onCancel}
@@ -152,26 +154,25 @@ function PauseWithIncidentDialog({
       footer={
         <>
           <button ref={cancelRef} type="button" className="btn btn-secondary" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t("Cancel")}
           </button>
           <button type="button" className="btn btn-secondary" onClick={onRelease} disabled={busy}>
-            Return it to the queue
+            {t("Return it to the queue")}
           </button>
           <button type="button" className="btn btn-primary" onClick={onKeep} disabled={busy}>
             {busy && <span className="spinner" aria-hidden="true" />}
-            Keep it and pause
+            {t("Keep it and pause")}
           </button>
         </>
       }
     >
-      <p>While paused you receive no new incidents. Choose what happens to {reference}:</p>
+      <p>{t("While paused you receive no new incidents. Choose what happens to")} {reference}:</p>
       <ul className="choice-list">
         <li>
-          <strong>Keep it</strong> — it stays assigned to you and nobody else can change it. You can still finish it.
+          <strong>{t("Keep it")}</strong> {t("— it stays assigned to you and nobody else can change it. You can still finish it.")}
         </li>
         <li>
-          <strong>Return it to the queue</strong> — the next available operator gets it straight away (or it waits for one). Your
-          confirmation is cleared, so they decide for themselves.
+          <strong>{t("Return it to the queue")}</strong> {t("— the next available operator gets it straight away (or it waits for one). Your confirmation is cleared, so they decide for themselves.")}
         </li>
       </ul>
       {error && (

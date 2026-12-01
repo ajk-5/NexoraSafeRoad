@@ -14,6 +14,7 @@ from .enums import (
     TrainingStatus,
 )
 from .incident import Incident
+from .incident_action import IncidentAction
 from .operator import Operator
 from .training import AIModel, TrainingDataset, TrainingJob, TrainingWorker
 
@@ -26,6 +27,7 @@ __all__ = [
     "Alert",
     "AlertStatus",
     "Incident",
+    "IncidentAction",
     "IncidentStatus",
     "ModelSource",
     "Operator",

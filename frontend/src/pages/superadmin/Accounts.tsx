@@ -1,16 +1,18 @@
+import { t } from "../../i18n/messages";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
 
 import { OperatorStatusBadge } from "../../components/Badges";
 import { Icon } from "../../components/Icon";
+import { PasswordChecklist } from "../../components/PasswordChecklist";
 import { Card, DataView, Disclosure, Notice, PageHeader } from "../../components/ui";
-import { incidentReference, timeAgo } from "../../format";
+import { formatDateTime, incidentReference, timeAgo } from "../../format";
 import { ROLE_DESCRIPTIONS, ROLE_LABELS, ROLES } from "../../labels";
 import { workspacePath } from "../../paths";
 import { api, errorMessage } from "../../services/api";
 import { useOperator } from "../../services/auth";
 import { usePolling } from "../../services/usePolling";
-import { PASSWORD_REQUIREMENTS, passwordError } from "../../services/passwordPolicy";
+import { passwordError } from "../../services/passwordPolicy";
 import type { Operator, Role } from "../../types/api";
 
 /** Every account: create new ones, and see who is available and working on what. */
@@ -19,33 +21,29 @@ export function SuperadminAccounts() {
   const operators = usePolling(() => api.operators(), []);
   return (
     <>
-      <PageHeader description="Create accounts for operators and service operators, and see everyone's availability. Operators change their own availability with Pause / Resume." />
+      <PageHeader description={t("Create accounts, review unlock requests and see who is available.")} />
       <CreateAccount onCreated={operators.reload} />
       <DataView data={operators.data} error={operators.error} onRetry={operators.reload}>
-        {(list) => <OperatorsTable operators={list} me={me} />}
+        {(list) => <OperatorsTable operators={list} me={me} onChanged={operators.reload} />}
       </DataView>
-      <Card title="How work is assigned" icon="info">
+      <Card title={t("How work is assigned")} icon="info">
         <ul className="rules">
-          <li>A new incident goes straight to an <strong>available</strong> operator; with several, the one who waited longest gets it.</li>
+          <li>{t("A new incident goes straight to an")} <strong>{t("available")}</strong> {t("operator; with several, the one who waited longest gets it.")}</li>
           <li>
-            When nobody is available, incidents wait in a queue and are handed out <strong>most severe first</strong>, then oldest
-            first.
+            {t("When nobody is available, incidents wait in a queue and are handed out")} <strong>{t("most severe first")}</strong>{t(", then oldest first.")}
           </li>
-          <li>An incident is locked to its operator: other operators can view it but not change it. The server enforces this.</li>
+          <li>{t("An incident is locked to its operator: other operators can view it but not change it. The server enforces this.")}</li>
           <li>
-            <strong>Paused</strong> and <strong>offline</strong> operators get nothing new. Pausing keeps the work in hand; an operator can
-            also return their incident to the queue.
+            <strong>{t("Paused")}</strong> {t("and")} <strong>{t("offline")}</strong> {t("operators get nothing new. Pausing keeps the work in hand; an operator can also return their incident to the queue.")}
           </li>
           <li>
-            An operator whose session stops responding (about 2 minutes by default) loses the lock, and the incident goes to the next
-            available operator.
+            {t("An operator whose session stops responding (about 2 minutes by default) loses the lock, and the incident goes to the next available operator.")}
           </li>
-          <li>Super admins run the platform (accounts, AI training, statistics) and are never assigned incidents.</li>
+          <li>{t("Super admins run the platform (accounts, AI training, statistics) and are never assigned incidents.")}</li>
         </ul>
-        <Disclosure summary="Service operators" icon="users">
+        <Disclosure summary={t("Service operators")} icon="users">
           <p>
-            An alert is visible to every operator of its service. The first <strong>available</strong> one to accept it handles it;
-            each service operator handles one intervention at a time.
+            {t("An alert is visible to every operator of its service. The first")} <strong>{t("available")}</strong> {t("one to accept it handles it; police dispatchers can coordinate several interventions. Other services take one at a time.")}
           </p>
         </Disclosure>
       </Card>
@@ -55,7 +53,7 @@ export function SuperadminAccounts() {
 
 const EMPTY = { displayName: "", username: "", role: "ADMIN" as Role, password: "", confirm: "" };
 
-/** The new account's details; the server checks them again (unique username, password length). */
+/** The server validates the username and password again when creating the account. */
 export function CreateAccount({ onCreated }: { onCreated: () => void }) {
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
@@ -67,7 +65,7 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy || mismatch) return;
-    const invalid = passwordError(form.password);
+    const invalid = passwordError(form.password, form.username);
     if (invalid) { setError(invalid); return; }
     setBusy(true);
     setError(null);
@@ -90,17 +88,17 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
   };
 
   return (
-    <Card title="Create an account" icon="user">
+    <Card title={t("Create an account")} icon="user">
       <form className="account-form" onSubmit={(event) => void submit(event)}>
         <div className="field">
           <label className="field-label" htmlFor="acc-name">
-            Full name
+            {t("Full name")}
           </label>
-          <input id="acc-name" className="input" value={form.displayName} onChange={set("displayName")} maxLength={100} required placeholder="e.g. Police Operator 02" />
+          <input id="acc-name" className="input" value={form.displayName} onChange={set("displayName")} maxLength={100} required placeholder={t("e.g. Police Operator 02")} />
         </div>
         <div className="field">
           <label className="field-label" htmlFor="acc-username">
-            Username
+            {t("Username")}
           </label>
           <input
             id="acc-username"
@@ -113,15 +111,15 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
             required
             autoComplete="off"
             aria-describedby="username-hint"
-            placeholder="e.g. police2"
+            placeholder={t("e.g. police2")}
           />
           <span className="field-hint" id="username-hint">
-            Letters, numbers, dots, dashes and underscores. Used to sign in.
+            {t("Letters, numbers, dots, dashes and underscores. Used to sign in.")}
           </span>
         </div>
         <div className="field">
           <label className="field-label" htmlFor="acc-role">
-            Role
+            {t("Role")}
           </label>
           <select id="acc-role" className="select" value={form.role} onChange={set("role")} aria-describedby="new-role-hint">
             {ROLES.map((role) => (
@@ -136,7 +134,7 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
         </div>
         <div className="field">
           <label className="field-label" htmlFor="acc-password">
-            Password
+            {t("Password")}
           </label>
           <input
             id="acc-password"
@@ -144,19 +142,18 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
             type="password"
             value={form.password}
             onChange={set("password")}
-            minLength={15}
-            maxLength={128}
             required
             autoComplete="new-password"
-            aria-describedby="password-hint"
+            aria-describedby="password-hint password-rules"
           />
+          <PasswordChecklist id="password-rules" password={form.password} username={form.username} />
           <span className="field-hint" id="password-hint">
-            {PASSWORD_REQUIREMENTS} Share it with the person directly.
+            {t("Share the password with the operator directly.")}
           </span>
         </div>
         <div className="field">
           <label className="field-label" htmlFor="acc-confirm">
-            Confirm password
+            {t("Confirm password")}
           </label>
           <input
             id="acc-confirm"
@@ -171,14 +168,14 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
           />
           {mismatch && (
             <span className="error-text" id="confirm-error">
-              The two passwords are different.
+              {t("The two passwords are different.")}
             </span>
           )}
         </div>
         <div className="account-form-actions">
           <button type="submit" className="btn btn-primary" disabled={busy || mismatch}>
             {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name="check" size="sm" />}
-            {busy ? "Creating…" : "Create account"}
+            {busy ? t("Creating…") : t("Create account")}
           </button>
         </div>
       </form>
@@ -189,32 +186,59 @@ export function CreateAccount({ onCreated }: { onCreated: () => void }) {
       )}
       {created && (
         <Notice tone="success" live="status">
-          Account <strong>{created.username}</strong> created ({ROLE_LABELS[created.role]}). They can sign in now.
+          {t("Account")} <strong>{created.username}</strong> {t("created (")}{ROLE_LABELS[created.role]}{t("). They can sign in now.")}
         </Notice>
       )}
     </Card>
   );
 }
 
-function OperatorsTable({ operators, me }: { operators: Operator[]; me: Operator }) {
+function OperatorsTable({ operators, me, onChanged }: { operators: Operator[]; me: Operator; onChanged: () => void }) {
+  const [unlocking, setUnlocking] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [unlockedName, setUnlockedName] = useState<string | null>(null);
+  const pendingRequests = operators.filter((operator) => operator.locked && operator.unlockRequestedAt).length;
   const byRole = useMemo(() => {
     const groups = new Map<Role, Operator[]>();
     for (const role of ROLES) groups.set(role, operators.filter((o) => o.role === role));
     return groups;
   }, [operators]);
+  const unlock = async (operator: Operator) => {
+    if (unlocking !== null) return;
+    setUnlocking(operator.id);
+    setError(null);
+    setUnlockedName(null);
+    try {
+      await api.unlockOperator(operator.id);
+      setUnlockedName(operator.username);
+      onChanged();
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setUnlocking(null);
+    }
+  };
 
   return (
-    <Card flush title={`Accounts (${operators.length})`} icon="users">
+    <Card flush title={t("Accounts ({0})", operators.length)} icon="users" actions={pendingRequests > 0 && (
+      <span className="account-lock-tag">
+        <Icon name="inbox" size="sm" />
+        {t(pendingRequests === 1 ? "{0} unlock request" : "{0} unlock requests", pendingRequests)}
+      </span>
+    )}>
+      {error && <Notice tone="error" live="alert">{error}</Notice>}
+      {unlockedName && <Notice tone="success" live="status">{t("Account")} <strong>{unlockedName}</strong> {t("unlocked.")}</Notice>}
       <div className="table-wrap">
         <table className="table">
-          <caption className="visually-hidden">Accounts and their availability</caption>
+          <caption className="visually-hidden">{t("Accounts and their availability")}</caption>
           <thead>
             <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Role</th>
-              <th scope="col">Availability</th>
-              <th scope="col">Working on</th>
-              <th scope="col">Last seen</th>
+              <th scope="col">{t("Name")}</th>
+              <th scope="col">{t("Role")}</th>
+              <th scope="col">{t("Availability")}</th>
+              <th scope="col">{t("Working on")}</th>
+              <th scope="col">{t("Last seen")}</th>
+              <th scope="col">{t("Sign-in")}</th>
             </tr>
           </thead>
           <tbody>
@@ -222,7 +246,7 @@ function OperatorsTable({ operators, me }: { operators: Operator[]; me: Operator
               <tr key={operator.id}>
                 <td>
                   <span className="strong">{operator.displayName}</span>
-                  {operator.id === me.id && <span className="you-tag"> You</span>}
+                  {operator.id === me.id && <span className="you-tag"> {t("You")}</span>}
                   <span className="cell-sub mono">{operator.username}</span>
                 </td>
                 <td>{ROLE_LABELS[operator.role]}</td>
@@ -230,15 +254,38 @@ function OperatorsTable({ operators, me }: { operators: Operator[]; me: Operator
                   <OperatorStatusBadge status={operator.status} />
                 </td>
                 <td>
-                  {operator.currentIncidentId === null ? (
+                  {operator.currentIncidentIds.length === 0 ? (
                     <span className="subtle">—</span>
-                  ) : (
-                    <Link to={workspacePath("SUPERADMIN", operator.currentIncidentId)} className="mono">
-                      {incidentReference(operator.currentIncidentId)}
+                  ) : operator.currentIncidentIds.map((id) => (
+                    <Link key={id} to={workspacePath("SUPERADMIN", id)} className="cell-sub mono">
+                      {incidentReference(id)}
                     </Link>
+                  ))}
+                </td>
+                <td>{operator.lastSeenAt ? timeAgo(operator.lastSeenAt) : <span className="subtle">{t("Never")}</span>}</td>
+                <td>
+                  {operator.locked ? (
+                    <div className="account-lock">
+                      <span className="account-lock-tag">
+                        <Icon name="lock" size="sm" />
+                        {operator.lockedUntil ? t("Locked until {0}", formatDateTime(operator.lockedUntil)) : t("Locked")}
+                      </span>
+                      {operator.unlockRequestedAt && (
+                        <time className="cell-sub" dateTime={operator.unlockRequestedAt}>
+                          {t("Requested")} {formatDateTime(operator.unlockRequestedAt)}
+                        </time>
+                      )}
+                      <button type="button" className="btn btn-secondary btn-sm" onClick={() => void unlock(operator)} disabled={unlocking !== null} aria-label={t("Unlock {0}", operator.username)}>
+                        <Icon name="shieldCheck" size="sm" />
+                        {unlocking === operator.id ? t("Unlocking…") : t("Unlock")}
+                      </button>
+                    </div>
+                  ) : (operator.failedLoginAttempts ?? 0) > 0 ? (
+                    <span className="small muted">{operator.failedLoginAttempts} {t("failed attempt")}{(operator.failedLoginAttempts ?? 0) > 1 ? "s" : ""}</span>
+                  ) : (
+                    <span className="subtle">{t("Allowed")}</span>
                   )}
                 </td>
-                <td>{operator.lastSeenAt ? timeAgo(operator.lastSeenAt) : <span className="subtle">Never</span>}</td>
               </tr>
             ))}
           </tbody>

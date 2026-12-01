@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 
 import { Icon, type IconName } from "./Icon";
@@ -90,7 +91,7 @@ export function ConfirmDialog({
   children,
   confirmLabel,
   busyLabel,
-  cancelLabel = "Cancel",
+  cancelLabel = t("Cancel"),
   busy = false,
   error,
   onConfirm,

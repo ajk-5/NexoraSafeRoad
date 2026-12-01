@@ -44,10 +44,14 @@ def seed_demo_operators(db: Session) -> None:
         accounts = DEMO_OPERATORS
     if not accounts:
         return
-    password = validate_new_password(config.DEMO_PASSWORD)
     db.add_all(
-        Operator(username=u, display_name=name, role=role, password_hash=hash_password(password))
-        for u, name, role in accounts
+        Operator(
+            username=username,
+            display_name=name,
+            role=role,
+            password_hash=hash_password(validate_new_password(config.DEMO_PASSWORD, username)),
+        )
+        for username, name, role in accounts
     )
     db.commit()
 

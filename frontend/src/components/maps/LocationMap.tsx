@@ -1,5 +1,6 @@
+import { t } from "../../i18n/messages";
 import { latLngBounds } from "leaflet";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { MapContainer, Marker, Polyline, Tooltip, useMap } from "react-leaflet";
 
 import { stationDistance } from "../../format";
@@ -25,7 +26,7 @@ export function LocationMap({ incident, stations = [], height = 240 }: Props) {
   const [tilesFailed, setTilesFailed] = useTileStatus();
   return (
     <div className="map" style={{ height }}>
-      <MapContainer center={center} zoom={15} scrollWheelZoom={false} style={{ height: "100%" }}>
+      <MapContainer center={center} zoom={17} scrollWheelZoom={false} style={{ height: "100%" }}>
         <BaseTiles onStatus={setTilesFailed} />
         {stations.map(({ service, station }) => (
           <Polyline
@@ -55,15 +56,19 @@ export function LocationMap({ incident, stations = [], height = 240 }: Props) {
   );
 }
 
-/** Keep the incident and every station in view, also after another station is picked. */
+/** Start close to the accident; operators can expand to include responding stations. */
 function FitToPoints({ points }: { points: [number, number][] }) {
   const map = useMap();
+  const [showStations, setShowStations] = useState(false);
   const key = JSON.stringify(points);
   useEffect(() => {
     const [first] = points;
-    if (points.length === 1 && first) map.setView(first, 15, { animate: false });
-    else map.fitBounds(latLngBounds(points), { padding: [32, 32], maxZoom: 16, animate: false });
+    if (first && !showStations) map.setView(first, 17, { animate: false });
+    else map.fitBounds(latLngBounds(points), { padding: [24, 24], maxZoom: 17, animate: false });
     // `key` stands for `points`, which is a new array on every render.
-  }, [key, map]);
-  return null;
+  }, [key, map, showStations]);
+  if (points.length < 2) return null;
+  return <button type="button" className="map-focus-toggle" onClick={() => setShowStations((value) => !value)}>
+    {showStations ? t("Focus accident") : t("Show stations")}
+  </button>;
 }

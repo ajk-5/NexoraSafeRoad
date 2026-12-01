@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { memo } from "react";
 import { Link } from "react-router";
 
@@ -22,14 +23,15 @@ export const IncidentCard = memo(function IncidentCard({ incident, to, selected,
   return (
     <Link
       to={to}
-      className={`queue-card sev-edge-${incident.severity.toLowerCase()}${selected ? " selected" : ""}`}
+      className={`queue-card incident-card${selected ? " selected" : ""}`}
+      data-status={incident.status}
       aria-current={selected ? "true" : undefined}
     >
       <div className="queue-card-top">
         <SeverityBadge severity={incident.severity} />
-        {isNew && <span className="new-tag">New</span>}
-        {incident.canEdit && <span className="you-tag">Assigned to you</span>}
-        <time className="queue-card-time" dateTime={incident.detectedAt} title={`Detected at ${formatTime(incident.detectedAt)}`}>
+        {isNew && <span className="new-tag">{t("New")}</span>}
+        {incident.canEdit && <span className="you-tag">{t("Assigned to you")}</span>}
+        <time className="queue-card-time" dateTime={incident.detectedAt} title={t("Detected at {0}", formatTime(incident.detectedAt))}>
           {elapsed(incident.detectedAt, now)}
         </time>
       </div>
@@ -45,7 +47,7 @@ export const IncidentCard = memo(function IncidentCard({ incident, to, selected,
       {handler && !incident.canEdit && incident.status !== "WAITING_FOR_OPERATOR" && (
         <div className="queue-card-handler">
           <Icon name="user" size="sm" />
-          Handled by {handler}
+          {t("Handled by")} {handler}
         </div>
       )}
     </Link>

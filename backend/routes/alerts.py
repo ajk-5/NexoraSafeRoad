@@ -1,9 +1,9 @@
 from fastapi import APIRouter
 
 from ..database import utcnow
-from ..deps import DB, CurrentOperator, ServiceOperator
+from ..deps import DB, AdminOperator, CurrentOperator, ServiceOperator
 from ..models import Alert, AlertStatus, Operator
-from ..schemas.alert import AlertOut, AlertStatusUpdate
+from ..schemas.alert import AlertAcceptance, AlertOut, AlertStatusUpdate
 from ..services import alert_service, station_service
 from .incidents import station_out
 
@@ -17,6 +17,7 @@ def alert_out(alert: Alert, viewer: Operator) -> AlertOut:
         incident_id=incident.id,
         incident_reference=incident.reference,
         service_type=alert.service_type,
+        dispatch_reason=(incident.service_reasons or {}).get(alert.service_type),
         status=alert.status,
         severity=incident.severity,
         location=incident.location,
@@ -29,8 +30,14 @@ def alert_out(alert: Alert, viewer: Operator) -> AlertOut:
         sent_at=alert.sent_at,
         accepted_at=alert.accepted_at,
         resolved_at=alert.resolved_at,
-        can_accept=alert.status == AlertStatus.SENT and viewer.service == alert.service_type,
+        can_accept=alert_service.can_accept(alert, viewer),
         can_update=alert.assigned_operator_id == viewer.id and alert.status != AlertStatus.RESOLVED,
+        can_pass=alert_service.can_accept(alert, viewer),
+        offered_to=alert.offered_to_operator.display_name if alert.offered_to_operator else None,
+        last_reminded_at=alert.last_reminded_at,
+        reminder_count=alert.reminder_count or 0,
+        follow_up_due_at=alert_service.follow_up_due_at(alert),
+        can_remind=alert_service.can_remind(alert, viewer, utcnow()),
     )
 
 
@@ -46,8 +53,8 @@ def get_alert(alert_id: int, db: DB, viewer: CurrentOperator):
 
 
 @router.post("/{alert_id}/accept", response_model=AlertOut)
-def accept(alert_id: int, db: DB, operator: ServiceOperator):
-    alert = alert_service.accept(db, alert_id, operator, utcnow())
+def accept(alert_id: int, db: DB, operator: ServiceOperator, body: AlertAcceptance | None = None):
+    alert = alert_service.accept(db, alert_id, operator, utcnow(), body.status if body else AlertStatus.ACCEPTED)
     db.commit()
     return alert_out(alert, operator)
 
@@ -55,5 +62,19 @@ def accept(alert_id: int, db: DB, operator: ServiceOperator):
 @router.post("/{alert_id}/status", response_model=AlertOut)
 def update_status(alert_id: int, body: AlertStatusUpdate, db: DB, operator: ServiceOperator):
     alert = alert_service.advance(db, alert_id, operator, body.status, utcnow())
+    db.commit()
+    return alert_out(alert, operator)
+
+
+@router.post("/{alert_id}/remind", response_model=AlertOut)
+def remind(alert_id: int, db: DB, operator: AdminOperator):
+    alert = alert_service.remind(db, alert_id, operator, utcnow())
+    db.commit()
+    return alert_out(alert, operator)
+
+
+@router.post("/{alert_id}/pass", response_model=AlertOut)
+def pass_alert(alert_id: int, db: DB, operator: ServiceOperator):
+    alert = alert_service.pass_to_another(db, alert_id, operator, utcnow())
     db.commit()
     return alert_out(alert, operator)

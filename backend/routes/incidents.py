@@ -1,12 +1,15 @@
 from typing import Annotated
+from datetime import timedelta
 
 from fastapi import APIRouter, Body, Depends
+from .. import config
 
 from ..database import utcnow
 from ..deps import DB, AdminOperator, CurrentOperator, ai_client
 from ..models import Incident, IncidentStatus, Operator, ServiceType
 from ..schemas.incident import (
     IncidentAlert,
+    IncidentActionOut,
     IncidentCreate,
     IncidentOut,
     SendAlertRequest,
@@ -14,7 +17,7 @@ from ..schemas.incident import (
     SuggestedService,
 )
 from ..schemas.station import ServiceStations, StationOut
-from ..services import ai_service, incident_service, station_service
+from ..services import ai_service, alert_service, incident_service, station_service
 
 router = APIRouter(prefix="/incidents", tags=["incidents"])
 
@@ -42,24 +45,35 @@ def incident_out(incident: Incident, viewer: Operator | None = None) -> Incident
         resolved_at=incident.resolved_at,
         assigned_admin=incident.assigned_admin.display_name if incident.assigned_admin else None,
         can_edit=viewer is not None and incident_service.can_edit(incident, viewer),
+        can_revise=viewer is not None and incident_service.can_revise(incident, viewer),
+        review_due_at=((incident.review_started_at or incident.locked_at) + timedelta(seconds=config.REVIEW_TARGET_SECONDS)
+                       if incident.locked_at is not None and incident.status in (IncidentStatus.ASSIGNED, IncidentStatus.UNDER_REVIEW) else None),
         suggested_services=[
             SuggestedService(service=s, reason=r) for s, r in ai_service.explain(incident)
         ],
         selected_services=[ServiceType(s) for s in incident.selected_services],
+        service_reasons=incident.service_reasons or {},
         selected_stations={ServiceType(s): i for s, i in (incident.selected_stations or {}).items()},
         alerts=[
             IncidentAlert(
                 id=a.id,
                 service_type=a.service_type,
+                dispatch_reason=(incident.service_reasons or {}).get(a.service_type),
                 status=a.status,
                 assigned_operator=a.assigned_operator.display_name if a.assigned_operator else None,
                 station=station_out(station_service.sent_station(a)),
                 sent_at=a.sent_at,
                 accepted_at=a.accepted_at,
                 resolved_at=a.resolved_at,
+                last_reminded_at=a.last_reminded_at,
+                reminder_count=a.reminder_count or 0,
+                follow_up_due_at=alert_service.follow_up_due_at(a),
+                can_remind=viewer is not None and alert_service.can_remind(a, viewer, utcnow()),
+                offered_to=a.offered_to_operator.display_name if a.offered_to_operator else None,
             )
-            for a in incident.alerts
+            for a in incident.alerts if a.cancelled_at is None
         ],
+        actions=[IncidentActionOut.model_validate(action) for action in incident.actions],
     )
 
 
@@ -126,6 +140,20 @@ def confirm(incident_id: int, db: DB, admin: AdminOperator):
     return incident_out(incident, admin)
 
 
+@router.post("/{incident_id}/reconsider", response_model=IncidentOut)
+def reconsider(incident_id: int, db: DB, admin: AdminOperator):
+    incident = incident_service.reconsider(db, incident_id, admin, utcnow())
+    db.commit()
+    return incident_out(incident, admin)
+
+
+@router.post("/{incident_id}/revise", response_model=IncidentOut)
+def revise(incident_id: int, body: ServiceSelection, db: DB, admin: AdminOperator):
+    incident = incident_service.revise_dispatch(db, incident_id, admin, body.services, body.stations, body.reasons, utcnow())
+    db.commit()
+    return incident_out(incident, admin)
+
+
 @router.post("/{incident_id}/release", response_model=IncidentOut)
 def release(incident_id: int, db: DB, admin: AdminOperator):
     """Hand the incident back to the waiting queue for another admin (pause first)."""
@@ -136,14 +164,14 @@ def release(incident_id: int, db: DB, admin: AdminOperator):
 
 @router.post("/{incident_id}/draft", response_model=IncidentOut)
 def save_draft(incident_id: int, body: ServiceSelection, db: DB, admin: AdminOperator):
-    incident = incident_service.save_draft(db, incident_id, admin, body.services, body.stations, utcnow())
+    incident = incident_service.save_draft(db, incident_id, admin, body.services, body.stations, utcnow(), body.reasons)
     db.commit()
     return incident_out(incident, admin)
 
 
 @router.post("/{incident_id}/send", response_model=IncidentOut)
 def send_alert(incident_id: int, body: SendAlertRequest, db: DB, admin: AdminOperator):
-    incident = incident_service.send_alert(db, incident_id, admin, body.services, body.stations, utcnow())
+    incident = incident_service.send_alert(db, incident_id, admin, body.services, body.stations, utcnow(), body.reasons)
     db.commit()
     return incident_out(incident, admin)
 

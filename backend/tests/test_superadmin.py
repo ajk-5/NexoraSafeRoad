@@ -9,7 +9,7 @@ from backend.models import Operator, Role
 from backend.seed import seed_demo_operators, upgrade_demo_operator_names
 from backend.tests.base import ApiTestCase
 
-NEW_ACCOUNT = {"username": "police2", "displayName": "Police Operator 02", "role": "POLICE", "password": "Three otters cross a river!"}
+NEW_ACCOUNT = {"username": "police2", "displayName": "Police Operator 02", "role": "POLICE", "password": "Three otters cross 2 rivers!"}
 
 
 class PermissionsTest(ApiTestCase):

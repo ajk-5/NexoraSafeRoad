@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../services/api";
-import { makeIncident, makeOperator } from "../../test/fixtures";
+import { makeIncident, makeIncidentAlert, makeOperator } from "../../test/fixtures";
 import type { Incident, ServiceType } from "../../types/api";
 import { DecisionPanel } from "./DecisionPanel";
 
@@ -12,6 +12,8 @@ const api = vi.hoisted(() => ({
   decline: vi.fn(),
   saveDraft: vi.fn(),
   sendAlert: vi.fn(),
+  reconsider: vi.fn(),
+  reviseDispatch: vi.fn(),
 }));
 
 vi.mock("../../services/api", async (importOriginal) => {
@@ -41,6 +43,27 @@ beforeEach(() => {
 });
 
 describe("decision panel", () => {
+  it("can return to the accident decision before dispatch", async () => {
+    api.reconsider.mockResolvedValue(makeIncident());
+    const { onChanged } = renderPanel(makeIncident({ confirmedAt: "2026-10-20T10:02:00Z" }));
+    await userEvent.click(screen.getByRole("button", { name: "Change decision" }));
+    expect(api.reconsider).toHaveBeenCalledWith(1);
+    expect(onChanged).toHaveBeenCalled();
+  });
+
+  it("preserves accepted services while offering a pending dispatch revision", async () => {
+    api.reviseDispatch.mockResolvedValue(makeIncident({ status: "IN_PROGRESS" }));
+    renderPanel(makeIncident({
+      status: "IN_PROGRESS", confirmedAt: "2026-10-20T10:02:00Z", canEdit: false, canRevise: true,
+      alerts: [makeIncidentAlert({ status: "ACCEPTED" }), makeIncidentAlert({ id: 2, serviceType: "AMBULANCE" })],
+    }));
+    await userEvent.click(screen.getByRole("button", { name: "Revise services" }));
+    expect((screen.getByRole("checkbox", { name: "Police" }) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole("checkbox", { name: "Ambulance" }) as HTMLInputElement).disabled).toBe(false);
+    await userEvent.click(screen.getByRole("button", { name: "Update alerts…" }));
+    await userEvent.click(screen.getByRole("button", { name: "Update alerts" }));
+    expect(api.reviseDispatch).toHaveBeenCalledWith(1, ["POLICE", "AMBULANCE"], {}, expect.any(Object));
+  });
   it("asks to verify first and never offers dispatch on an unconfirmed incident", async () => {
     api.confirm.mockResolvedValue(makeIncident({ confirmedAt: "2026-10-20T10:02:00Z" }));
     const { onChanged } = renderPanel(makeIncident({ confirmedAt: null }));
@@ -72,7 +95,9 @@ describe("decision panel", () => {
     expect(document.activeElement).toBe(within(dialog).getByRole("button", { name: "Cancel" }));
 
     await userEvent.click(within(dialog).getByRole("button", { name: /^send alert$/i }));
-    expect(api.sendAlert).toHaveBeenCalledWith(1, ["POLICE", "AMBULANCE"], {});
+    expect(api.sendAlert).toHaveBeenCalledWith(1, ["POLICE", "AMBULANCE"], {}, {
+      POLICE: "Secure the scene and manage traffic", AMBULANCE: "1 person on the scene: possible injuries",
+    });
     expect(await screen.findByText(/alert sent to police, ambulance \(samu\)/i)).toBeTruthy();
   });
 

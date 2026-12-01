@@ -5,21 +5,21 @@
   color-scheme: light;
 
   /* Surfaces */
-  --bg: #f8fafc;
+  --bg: #eef2f7;
   --surface: #ffffff;
-  --surface-2: #f1f5f9; /* subtle fills: hover, inputs on panels, table headers */
+  --surface-2: #e9eff7; /* subtle fills: hover, inputs on panels, table headers */
   --surface-3: #e2e8f0;
   --overlay: rgb(15 23 42 / 0.45);
 
   /* Text (all pass WCAG AA on --surface and --bg) */
   --text: #0f172a;
-  --text-2: #475569;
-  --text-3: #5d6b80;
+  --text-2: #334155;
+  --text-3: #475569;
   --text-on-color: #ffffff;
 
   /* Lines */
-  --border: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border: #c8d3e2;
+  --border-strong: #aabbd1;
 
   /* Navigation (stays dark in both themes) */
   --nav-bg: #0f172a;
@@ -72,11 +72,11 @@
   --sev-low-text: #166534;
 
   /* Workflow status dots */
-  --status-waiting: #d97706;
-  --status-review: #2563eb;
-  --status-sent: #7c3aed;
-  --status-progress: #0891b2;
-  --status-done: #15803d;
+  --status-waiting: #9a4d00;
+  --status-review: #1d4ed8;
+  --status-sent: #5b21b6;
+  --status-progress: #036b80;
+  --status-done: #166534;
   --status-closed: #64748b;
 
   /* AI-generated information */
@@ -120,10 +120,8 @@
   --control-lg: 48px;
 
   /* Layout */
-  --sidebar-width: 232px;
   --rail-width: 88px;
-  --header-height: 60px;
-  --queue-width: 336px;
+  --queue-width: 268px;
 
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --duration: 150ms;

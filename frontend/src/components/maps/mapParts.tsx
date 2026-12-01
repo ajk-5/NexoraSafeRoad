@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { divIcon, type DivIcon } from "leaflet";
 import { useState } from "react";
 import { TileLayer } from "react-leaflet";
@@ -29,7 +30,7 @@ export function useTileStatus(): [boolean, (failing: boolean) => void] {
 export function TilesFailedNotice() {
   return (
     <div className="map-tiles-failed" role="status">
-      Map tiles could not be loaded. The location is given as text above.
+      {t("Map tiles could not be loaded. The location is given as text above.")}
     </div>
   );
 }

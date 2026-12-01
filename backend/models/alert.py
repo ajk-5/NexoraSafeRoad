@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, String, UniqueConstraint
+from sqlalchemy import JSON, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..database import Base, UTCDateTime, enum_type, utcnow
@@ -36,8 +36,14 @@ class Alert(Base):
     sent_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     accepted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    cancelled_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    last_reminded_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    reminder_count: Mapped[int | None] = mapped_column(default=0)
+    passed_operator_ids: Mapped[list[int] | None] = mapped_column(JSON, default=list)
+    offered_to_operator_id: Mapped[int | None] = mapped_column(ForeignKey("operators.id"))
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     incident: Mapped[Incident] = relationship(back_populates="alerts")
-    assigned_operator: Mapped[Operator | None] = relationship()
+    assigned_operator: Mapped[Operator | None] = relationship(foreign_keys=[assigned_operator_id])
+    offered_to_operator: Mapped[Operator | None] = relationship(foreign_keys=[offered_to_operator_id])

@@ -1,7 +1,8 @@
+import { t } from "../i18n/messages";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import type { Operator } from "../types/api";
-import { api, hasToken, setToken, setUnauthorizedHandler } from "./api";
+import { ApiError, api, hasToken, sessionToken, setToken, setUnauthorizedHandler } from "./api";
 
 const HEARTBEAT_MS = 30_000; // README "Heartbeat": keeps the operator online and their incident locked
 const REFRESH_MS = 5_000; // picks up a newly assigned incident quickly
@@ -29,6 +30,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setOperator((previous) => (same(previous, next) ? previous : next));
   }, []);
 
+  const refresh = useCallback((load: () => Promise<Operator>) => {
+    const requestToken = sessionToken();
+    void load().then((next) => {
+      if (sessionToken() === requestToken) update(next);
+    }, () => {}); // a failed refresh is retried on the next tick
+  }, [update]);
+
   useEffect(() => setUnauthorizedHandler(() => update(null)), [update]);
 
   // Restore the session after a page reload.
@@ -43,12 +51,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signedIn = operator !== null;
   useEffect(() => {
     if (!signedIn) return;
-    const ignore = () => {}; // a failed refresh is retried on the next tick
-    const beat = () => void api.heartbeat().then(update, ignore);
-    const refresh = () => void api.me().then(update, ignore);
-    const timers = [setInterval(beat, HEARTBEAT_MS), setInterval(refresh, REFRESH_MS)];
+    const timers = [setInterval(() => refresh(api.heartbeat), HEARTBEAT_MS), setInterval(() => refresh(api.me), REFRESH_MS)];
     return () => timers.forEach(clearInterval);
-  }, [signedIn, update]);
+  }, [signedIn, refresh]);
 
   const auth = useMemo<Auth>(
     () => ({
@@ -61,10 +66,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return signedInOperator;
       },
       changePassword: async (currentPassword, newPassword) => {
-        const { token, operator: refreshed } = await api.changePassword(currentPassword, newPassword);
-        setToken(token);
-        // New identity restarts the WebSocket with the rotated token.
-        setOperator(refreshed);
+        try {
+          const { token, operator: refreshed } = await api.changePassword(currentPassword, newPassword);
+          setToken(token);
+          // New identity restarts the WebSocket with the rotated token.
+          setOperator(refreshed);
+        } catch (failure) {
+          if (failure instanceof ApiError && failure.code === "ACCOUNT_LOCKED") refresh(api.me);
+          throw failure;
+        }
       },
       logout: async () => {
         try {
@@ -75,14 +85,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       },
     }),
-    [operator, update],
+    [operator, refresh, update],
   );
 
   if (restoring) {
     return (
       <div className="splash" role="status">
         <span className="spinner" aria-hidden="true" />
-        Restoring your session…
+        {t("Restoring your session…")}
       </div>
     );
   }

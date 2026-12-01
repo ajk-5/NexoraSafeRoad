@@ -23,6 +23,7 @@ SafeCity / DataCity project — EFREI 2026.
 - [Features](#features)
 - [Architecture](#architecture)
 - [Quick start](#quick-start)
+- [Hosting, deployment and database security](docs/DEPLOYMENT.md)
 - [Demo accounts](#demo-accounts)
 - [Incident and alert lifecycle](#incident-and-alert-lifecycle)
 - [Rules the platform enforces](#rules-the-platform-enforces)
@@ -191,8 +192,10 @@ Created only when `SEED_DEMO_OPERATORS=1`; their initial password is `DEMO_PASSW
 | Road assistance | `depannage1` |
 
 A database created before the super admin role existed receives the `superadmin` account on the
-next start when seeding is enabled. Existing account passwords are never overwritten by `.env` changes. Use **Settings → Change password** to upgrade them. New or changed passwords must be 15–128 characters and avoid common passwords and repeated patterns. Create real accounts and disable the seed before
-using the platform outside development.
+next start when seeding is enabled. Use **Settings → Change password** to update an existing password.
+New or changed passwords must be 12–128 characters and include uppercase, lowercase, a digit, and a symbol.
+Three consecutive wrong passwords lock operator and emergency service accounts. Use the sign-in page to request an unlock from a super admin. Super admin accounts are exempt from this lockout.
+Create real accounts and disable the seed before using the platform outside development. [Password policy and recovery](docs/SECURITY.md)
 
 ## Incident and alert lifecycle
 
@@ -217,7 +220,8 @@ resolved).
 - Waiting incidents are served High → Medium → Low severity, oldest first.
 - Pausing keeps the work in hand; the operator chooses whether to return it to the queue.
 - An admin who stops responding (2 minutes by default) loses the lock; the incident is reassigned.
-- Each service operator handles one intervention at a time; the first available one accepts.
+- Police dispatchers can coordinate several incidents at once. Each alert belongs to one dispatcher. Ambulance, firefighters and road assistance handle one intervention per operator.
+- A high-severity detection shows a warning in the review queue and to the service receiving a high-severity alert. Muting the sound keeps the serious accident visible.
 - The super admin sees everything but never decides on incidents and is never assigned one.
 - Statistics, AI training and accounts are reserved to the super admin.
 

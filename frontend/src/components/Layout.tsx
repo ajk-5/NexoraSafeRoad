@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useMatches, useSearchParams } from "react-router";
 
@@ -27,25 +28,27 @@ interface NavItem {
 
 /** The super admin runs the platform: statistics, accounts and the AI. They never review incidents. */
 const SUPERADMIN_NAV: NavItem[] = [
-  { to: "/superadmin", label: "Overview", short: "Overview", icon: "chart" },
+  { to: "/superadmin", label: t("Overview"), short: t("Overview"), icon: "chart" },
   { to: "/superadmin/incidents", label: "Incidents", short: "Incidents", icon: "list" },
-  { to: "/superadmin/history", label: "History", short: "History", icon: "clock" },
-  { to: "/superadmin/map", label: "Map", short: "Map", icon: "map" },
-  { to: "/superadmin/training", label: "AI & Training Data", short: "AI & Data", icon: "cpu" },
-  { to: "/superadmin/accounts", label: "Accounts", short: "Accounts", icon: "users" },
+  { to: "/superadmin/history", label: t("History"), short: t("History"), icon: "clock" },
+  { to: "/superadmin/map", label: t("Map"), short: t("Map"), icon: "map" },
+  { to: "/superadmin/training", label: t("AI & Training Data"), short: t("AI & Data"), icon: "cpu" },
+  { to: "/superadmin/accounts", label: t("Accounts"), short: t("Accounts"), icon: "users" },
 ];
 
 const ADMIN_NAV: NavItem[] = [
-  { to: "/admin", label: "Dashboard", short: "Dashboard", icon: "dashboard" },
+  { to: "/admin", label: t("Dashboard"), short: t("Dashboard"), icon: "dashboard" },
   { to: "/admin/incidents", label: "Incidents", short: "Incidents", icon: "list" },
-  { to: "/admin/map", label: "Map", short: "Map", icon: "map" },
-  { to: "/admin/history", label: "History", short: "History", icon: "clock" },
+  { to: "/admin/map", label: t("Map"), short: t("Map"), icon: "map" },
+  { to: "/admin/impact", label: t("Your impact"), short: "Impact", icon: "chart" },
+  { to: "/admin/history", label: t("History"), short: t("History"), icon: "clock" },
 ];
 
 const OPERATOR_NAV: NavItem[] = [
-  { to: "/operator", label: "Dashboard", short: "Dashboard", icon: "dashboard" },
+  { to: "/operator", label: t("Dashboard"), short: t("Dashboard"), icon: "dashboard" },
   { to: "/operator/incidents", label: "Incidents", short: "Incidents", icon: "list" },
-  { to: "/operator/map", label: "Map", short: "Map", icon: "map" },
+  { to: "/operator/map", label: t("Map"), short: t("Map"), icon: "map" },
+  { to: "/operator/impact", label: t("Your impact"), short: "Impact", icon: "chart" },
 ];
 
 /** Route `handle` used for the page title in the header and the browser tab. */
@@ -94,16 +97,22 @@ function Shell({ operator }: { operator: Operator }) {
   return (
     <div className={`app${drawerOpen ? " drawer-open" : ""}`}>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t("Skip to content")}
       </a>
       <Sidebar operator={operator} />
-      <button type="button" className="drawer-backdrop" aria-label="Close menu" tabIndex={-1} onClick={() => setDrawerOpen(false)} />
+      <button type="button" className="drawer-backdrop" aria-label={t("Close menu")} tabIndex={-1} onClick={() => setDrawerOpen(false)} />
       <div className="main-column">
-        <Header operator={operator} title={title} onMenu={() => setDrawerOpen(true)} />
+        <div className="mobile-toolbar">
+          <button type="button" className="btn btn-ghost btn-icon" onClick={() => setDrawerOpen(true)} aria-label={t("Open menu")}>
+            <Icon name="menu" />
+          </button>
+          <span>{title}</span>
+        </div>
         <CurrentWorkBanner operator={operator} />
         <AlertAttention operator={operator} />
         <main id="main" className="content" tabIndex={-1}>
-          <Suspense fallback={<LoadingState rows={3} height={120} label="Loading page" />}>
+          <h1 className="visually-hidden">{title}</h1>
+          <Suspense fallback={<LoadingState rows={3} height={120} label={t("Loading page")} />}>
             <Outlet />
           </Suspense>
         </main>
@@ -113,11 +122,12 @@ function Shell({ operator }: { operator: Operator }) {
 }
 
 function Sidebar({ operator }: { operator: Operator }) {
+  const { logout, update } = useAuth();
   const { alerts } = useLive();
   const isServiceOperator = operator.role !== "ADMIN" && operator.role !== "SUPERADMIN";
   const nav = operator.role === "SUPERADMIN" ? SUPERADMIN_NAV : operator.role === "ADMIN" ? ADMIN_NAV : OPERATOR_NAV;
   const area =
-    operator.role === "SUPERADMIN" ? "Platform administration" : operator.role === "ADMIN" ? "Operations console" : `${ROLE_LABELS[operator.role]} console`;
+    operator.role === "SUPERADMIN" ? t("Platform administration") : operator.role === "ADMIN" ? t("Operations console") : t("{0} console", ROLE_LABELS[operator.role]);
   const newAlerts = (alerts.data ?? []).filter((a) => a.status === "SENT").length;
 
   const link = (item: NavItem, end: boolean) => (
@@ -134,7 +144,7 @@ function Sidebar({ operator }: { operator: Operator }) {
           {item.short}
         </span>
         {isServiceOperator && item.label === "Dashboard" && newAlerts > 0 && (
-          <span className="count-pill nav-count" aria-label={`${newAlerts} new alerts`}>
+          <span className="count-pill nav-count" aria-label={t("{0} new alerts", newAlerts)}>
             {newAlerts}
           </span>
         )}
@@ -143,8 +153,8 @@ function Sidebar({ operator }: { operator: Operator }) {
   );
 
   return (
-    <aside className="sidebar" aria-label="Main navigation">
-      <Link to={homePath(operator.role)} className="brand" aria-label="SafeRoad, go to the dashboard">
+    <aside className="sidebar" aria-label={t("Main navigation")}>
+      <Link to={homePath(operator.role)} className="brand" aria-label={t("SafeRoad, go to the dashboard")}>
         <img className="brand-mark" src={emblem} alt="" />
         <span className="brand-text">
           <span className="brand-name">SafeRoad</span>
@@ -152,32 +162,17 @@ function Sidebar({ operator }: { operator: Operator }) {
         </span>
       </Link>
       <nav>
-        <ul className="nav-list">{[...nav, { to: `${homePath(operator.role)}/settings`, label: "Settings", short: "Settings", icon: "settings" as IconName }].map((item, index) => link(item, index === 0))}</ul>
+        <ul className="nav-list">{[...nav, { to: `${homePath(operator.role)}/settings`, label: t("Settings"), short: t("Settings"), icon: "settings" as IconName }].map((item, index) => link(item, index === 0))}</ul>
       </nav>
-    </aside>
-  );
-}
-
-function Header({ operator, title, onMenu }: { operator: Operator; title: string; onMenu: () => void }) {
-  const { logout, update } = useAuth();
-  return (
-    <header className="topbar">
-      <button type="button" className="btn btn-ghost btn-icon menu-button" onClick={onMenu} aria-label="Open menu">
-        <Icon name="menu" />
-      </button>
-      <h1 className="topbar-title">{title}</h1>
-      <div className="topbar-right">
+      <div className="sidebar-controls" aria-label={t("Session controls")}>
         <ConnectionStatus />
-        {/* The super admin is never assigned work: no availability, no work notifications. */}
-        {operator.role !== "SUPERADMIN" && (
-          <>
-            <AvailabilityControl operator={operator} onUpdate={update} />
-            <NotificationsMenu operator={operator} />
-          </>
-        )}
-        <AccountMenu operator={operator} onSignOut={logout} />
+        {operator.role !== "SUPERADMIN" && <AvailabilityControl operator={operator} onUpdate={update} />}
+        <div className="sidebar-account">
+          {operator.role !== "SUPERADMIN" && <NotificationsMenu operator={operator} />}
+          <AccountMenu operator={operator} onSignOut={logout} />
+        </div>
       </div>
-    </header>
+    </aside>
   );
 }
 
@@ -189,6 +184,16 @@ function CurrentWorkBanner({ operator }: { operator: Operator }) {
   if (id === null) return null;
   const onDashboard = pathname === homePath(operator.role);
   const selected = params.get("incident");
+  if (operator.currentIncidentIds.length > 1) {
+    if (onDashboard && params.get("filter") === "mine") return null;
+    return (
+      <Link to={`${homePath(operator.role)}?filter=mine`} className="work-banner">
+        <Icon name="siren" />
+        <strong>{operator.currentIncidentIds.length} {t("active interventions")}</strong>
+        <span className="work-banner-action">{t("View queue")} <Icon name="chevronRight" size="sm" /></span>
+      </Link>
+    );
+  }
   if (onDashboard && selected === String(id)) return null;
   // On the dashboard with nothing chosen, wide screens already show it in the workspace;
   // phones show the queue first, so they still get the banner.
@@ -198,10 +203,10 @@ function CurrentWorkBanner({ operator }: { operator: Operator }) {
     <Link to={workspacePath(operator.role, id)} className={`work-banner${mobileOnly ? " mobile-only" : ""}`}>
       <Icon name={isAdmin ? "alert" : "siren"} />
       <span>
-        {isAdmin ? "Incident assigned to you:" : "Your current intervention:"} <strong>{incidentReference(id)}</strong>
+        {isAdmin ? t("Incident assigned to you:") : t("Your current intervention:")} <strong>{incidentReference(id)}</strong>
       </span>
       <span className="work-banner-action">
-        {isAdmin ? "Review now" : "Open"}
+        {isAdmin ? t("Review now") : t("Open")}
         <Icon name="chevronRight" size="sm" />
       </span>
     </Link>

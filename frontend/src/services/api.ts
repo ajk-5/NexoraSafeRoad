@@ -1,6 +1,9 @@
+import { t } from "../i18n/messages";
+import { apiErrorText } from "../i18n/serverText";
 import type {
   AIModel,
   Alert,
+  AlertAcceptance,
   AlertStatus,
   AlertUpdate,
   Incident,
@@ -8,6 +11,7 @@ import type {
   LoginResponse,
   Operator,
   OperatorCreate,
+  PersonalStatistics,
   ServiceStations,
   ServiceType,
   StationChoice,
@@ -93,7 +97,7 @@ async function request<T>(method: "GET" | "POST", path: string, body?: unknown):
     });
   } catch {
     reportFailure();
-    throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Check your connection.");
+    throw new ApiError(0, "NETWORK_ERROR", t("Cannot reach the server. Check your connection."));
   }
   reportReachable(response.status);
 
@@ -115,7 +119,7 @@ function failure(status: number, body: unknown, path: string, requestToken: stri
     onUnauthorized();
   }
   if (isErrorBody(body)) return new ApiError(status, body.error, body.message);
-  return new ApiError(status, `HTTP_${status}`, "Something went wrong. Please try again.");
+  return new ApiError(status, `HTTP_${status}`, t("Something went wrong. Please try again."));
 }
 
 /** Upload a dataset zip. Uses XMLHttpRequest because fetch cannot report upload progress. */
@@ -143,7 +147,7 @@ function uploadDataset(name: string, file: File, onProgress: (fraction: number) 
     };
     xhr.onerror = () => {
       reportFailure();
-      reject(new ApiError(0, "NETWORK_ERROR", "Cannot reach the server. Check your connection."));
+      reject(new ApiError(0, "NETWORK_ERROR", t("Cannot reach the server. Check your connection.")));
     };
     xhr.send(file);
   });
@@ -157,6 +161,7 @@ function query(params: Record<string, string | undefined>): string {
 export const api = {
   login: (username: string, password: string) =>
     request<LoginResponse>("POST", "/auth/login", { username, password }),
+  requestUnlock: (username: string) => request<void>("POST", "/auth/unlock-request", { username }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<LoginResponse>("POST", "/auth/password", { currentPassword, newPassword }),
   logout: () => request<void>("POST", "/auth/logout"),
@@ -165,6 +170,8 @@ export const api = {
   operators: () => request<Operator[]>("GET", "/operators"),
   /** Super admin only. */
   createOperator: (account: OperatorCreate) => request<Operator>("POST", "/operators", account),
+  /** Super admin only: lift a lockout after too many failed sign-ins. */
+  unlockOperator: (id: number) => request<Operator>("POST", `/operators/${id}/unlock`),
   pause: () => request<Operator>("POST", "/operators/pause"),
   resume: () => request<Operator>("POST", "/operators/resume"),
   heartbeat: () => request<Operator>("POST", "/operators/heartbeat"),
@@ -175,18 +182,24 @@ export const api = {
   startReview: (id: number) => request<Incident>("POST", `/incidents/${id}/review`),
   /** The admin confirms a real accident; choosing the services comes next. */
   confirm: (id: number) => request<Incident>("POST", `/incidents/${id}/confirm`),
+  reconsider: (id: number) => request<Incident>("POST", `/incidents/${id}/reconsider`),
+  reviseDispatch: (id: number, services: ServiceType[], stations: StationChoice, reasons: Incident["serviceReasons"]) =>
+    request<Incident>("POST", `/incidents/${id}/revise`, { services, stations, reasons }),
   /** Hand the incident back to the waiting queue (pause first, or it may come straight back). */
   release: (id: number) => request<Incident>("POST", `/incidents/${id}/release`),
-  saveDraft: (id: number, services: ServiceType[], stations: StationChoice) =>
-    request<Incident>("POST", `/incidents/${id}/draft`, { services, stations }),
-  sendAlert: (id: number, services: ServiceType[], stations: StationChoice) =>
-    request<Incident>("POST", `/incidents/${id}/send`, { services, stations }),
+  saveDraft: (id: number, services: ServiceType[], stations: StationChoice, reasons: Incident["serviceReasons"]) =>
+    request<Incident>("POST", `/incidents/${id}/draft`, { services, stations, reasons }),
+  sendAlert: (id: number, services: ServiceType[], stations: StationChoice, reasons: Incident["serviceReasons"]) =>
+    request<Incident>("POST", `/incidents/${id}/send`, { services, stations, reasons }),
   decline: (id: number) => request<Incident>("POST", `/incidents/${id}/decline`),
 
   alerts: (status?: AlertStatus) => request<Alert[]>("GET", `/alerts${query({ status })}`),
   alert: (id: number) => request<Alert>("GET", `/alerts/${id}`),
-  acceptAlert: (id: number) => request<Alert>("POST", `/alerts/${id}/accept`),
+  acceptAlert: (id: number, status: AlertAcceptance = "ACCEPTED") => request<Alert>("POST", `/alerts/${id}/accept`, { status }),
   updateAlert: (id: number, status: AlertUpdate) => request<Alert>("POST", `/alerts/${id}/status`, { status }),
+  remindAlert: (id: number) => request<Alert>("POST", `/alerts/${id}/remind`),
+  passAlert: (id: number) => request<Alert>("POST", `/alerts/${id}/pass`),
+  personalStatistics: () => request<PersonalStatistics>("GET", "/statistics/me"),
 
   statistics: () => request<Statistics>("GET", "/statistics"),
 
@@ -205,15 +218,15 @@ export const api = {
 
 /** Plain-language wording for the conflicts operators run into most. */
 const FRIENDLY: Record<string, string> = {
-  INCIDENT_ALREADY_ASSIGNED: "This incident is already being reviewed by another operator. Nothing was changed.",
-  INCIDENT_NOT_UNDER_REVIEW: "This incident has already been decided, so it can no longer be changed.",
-  ALERT_ALREADY_ACCEPTED: "Another operator accepted this alert first.",
-  ALERT_ALREADY_ASSIGNED: "This intervention is handled by another operator.",
+  INCIDENT_ALREADY_ASSIGNED: t("This incident is already being reviewed by another operator. Nothing was changed."),
+  INCIDENT_NOT_UNDER_REVIEW: t("This incident has already been decided, so it can no longer be changed."),
+  ALERT_ALREADY_ACCEPTED: t("Another operator accepted this alert first."),
+  ALERT_ALREADY_ASSIGNED: t("This intervention is handled by another operator."),
 };
 
 export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return FRIENDLY[error.code] ?? error.message;
-  return error instanceof Error ? error.message : "Something went wrong. Please try again.";
+  if (error instanceof ApiError) return FRIENDLY[error.code] ?? apiErrorText(error.message);
+  return error instanceof Error ? error.message : t("Something went wrong. Please try again.");
 }
 
 /** Another operator changed the same incident or alert first (HTTP 409). */

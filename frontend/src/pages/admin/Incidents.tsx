@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 
@@ -18,11 +19,11 @@ import type { Incident, Severity } from "../../types/api";
 type Scope = "open" | "undecided" | "services" | "closed" | "all";
 
 const SCOPES: Record<Scope, { label: string; keep: (i: Incident) => boolean }> = {
-  open: { label: "Open", keep: isOpen },
-  undecided: { label: "To decide", keep: isUndecided },
-  services: { label: "With services", keep: (i) => i.status === "ALERT_SENT" || i.status === "IN_PROGRESS" },
-  closed: { label: "Closed", keep: (i) => !isOpen(i) },
-  all: { label: "All", keep: () => true },
+  open: { label: t("Open"), keep: isOpen },
+  undecided: { label: t("To decide"), keep: isUndecided },
+  services: { label: t("With services"), keep: (i) => i.status === "ALERT_SENT" || i.status === "IN_PROGRESS" },
+  closed: { label: t("Closed"), keep: (i) => !isOpen(i) },
+  all: { label: t("All"), keep: () => true },
 };
 
 type Tab = "incidents" | "dispatches";
@@ -38,7 +39,7 @@ export function AdminIncidents() {
       onChange={setTab}
       tabs={[
         { key: "incidents", label: "Incidents", icon: "list" },
-        { key: "dispatches", label: "Alerts sent", icon: "send" },
+        { key: "dispatches", label: t("Alerts sent"), icon: "send" },
       ]}
     >
       {tab === "incidents" ? <IncidentsTab /> : <DispatchesTab />}
@@ -63,23 +64,23 @@ function IncidentsTab() {
     <div className="stack">
       <div className="toolbar">
         <label className="input-with-icon grow">
-          <span className="visually-hidden">Search incidents</span>
+          <span className="visually-hidden">{t("Search incidents")}</span>
           <Icon name="search" size="sm" />
-          <input className="input" type="search" placeholder="Search by ID, location, camera or operator" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input className="input" type="search" placeholder={t("Search by ID, location, camera or operator")} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <SegmentedControl
-          label="Status"
+          label={t("Status")}
           segments={(Object.keys(SCOPES) as Scope[]).map((key) => ({ key, label: SCOPES[key].label, count: count(key) }))}
           value={scope}
           onChange={setScope}
         />
         <label className="field inline-field">
-          <span className="visually-hidden">Severity</span>
+          <span className="visually-hidden">{t("Severity")}</span>
           <select className="select" value={severity} onChange={(e) => setSeverity(e.target.value as Severity | "")}>
-            <option value="">All severities</option>
+            <option value="">{t("All severities")}</option>
             {SEVERITIES.map((s) => (
               <option key={s} value={s}>
-                {SEVERITY_LABELS[s]} severity
+                {SEVERITY_LABELS[s]} {t("severity")}
               </option>
             ))}
           </select>
@@ -89,8 +90,8 @@ function IncidentsTab() {
         <DataView data={incidents.data} error={incidents.error} onRetry={incidents.reload}>
           {(all) =>
             shown.length === 0 ? (
-              <EmptyState icon="search" title="No incident matches">
-                Try another status or clear the search.
+              <EmptyState icon="search" title={t("No incident matches")}>
+                {t("Try another status or clear the search.")}
               </EmptyState>
             ) : (
               <>
@@ -100,7 +101,7 @@ function IncidentsTab() {
                   linkFor={(i) => workspacePath(operator.role, i.id)}
                   caption="Incidents"
                 />
-                {all.length >= 100 && <p className="table-note">Showing the 100 most recent incidents (the server's limit).</p>}
+                {all.length >= 100 && <p className="table-note">{t("Showing the 100 most recent incidents (the server's limit).")}</p>}
               </>
             )
           }
@@ -118,29 +119,29 @@ function DispatchesTab() {
   const [page, setPage] = useState(0);
   return (
     <div className="stack">
-      <PageHeader description="Every alert sent to a service, newest first, with where each intervention stands." />
+      <PageHeader description={t("Every alert sent to a service, newest first, with where each intervention stands.")} />
       <Card flush>
         <DataView data={alerts.data} error={alerts.error} onRetry={alerts.reload}>
           {(list) =>
             list.length === 0 ? (
-              <EmptyState icon="send" title="No alert sent yet">
-                Alerts appear here once an operator sends one.
+              <EmptyState icon="send" title={t("No alert sent yet")}>
+                {t("Alerts appear here once an operator sends one.")}
               </EmptyState>
             ) : (
               <>
                 <div className="table-wrap">
                   <table className="table">
-                    <caption className="visually-hidden">Alerts sent</caption>
+                    <caption className="visually-hidden">{t("Alerts sent")}</caption>
                     <thead>
                       <tr>
                         <th scope="col">Incident</th>
                         <th scope="col">Service</th>
-                        <th scope="col">Station</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Severity</th>
-                        <th scope="col">Location</th>
-                        <th scope="col">Accepted by</th>
-                        <th scope="col">Sent</th>
+                        <th scope="col">{t("Station")}</th>
+                        <th scope="col">{t("Status")}</th>
+                        <th scope="col">{t("Severity")}</th>
+                        <th scope="col">{t("Location")}</th>
+                        <th scope="col">{t("Accepted by")}</th>
+                        <th scope="col">{t("Sent")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -160,7 +161,7 @@ function DispatchesTab() {
                             <SeverityBadge severity={alert.severity} />
                           </td>
                           <td>{locationLabel(alert)}</td>
-                          <td>{alert.assignedOperator ?? <span className="subtle">Not accepted yet</span>}</td>
+                          <td>{alert.assignedOperator ?? <span className="subtle">{t("Not accepted yet")}</span>}</td>
                           <td className="nowrap">{formatDateTime(alert.sentAt)}</td>
                         </tr>
                       ))}

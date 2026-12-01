@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 
@@ -58,13 +59,13 @@ export function OperatorDashboard() {
               <div className={`idle-icon${operator.status === "PAUSED" ? " paused" : ""}`}>
                 <Icon name={operator.status === "PAUSED" ? "pause" : "shieldCheck"} size="lg" />
               </div>
-              <h2>{operator.status === "PAUSED" ? "You are paused" : "No intervention in progress"}</h2>
+              <h2>{operator.status === "PAUSED" ? t("You are paused") : t("No intervention in progress")}</h2>
               <p>
                 {operator.status === "PAUSED"
-                  ? "You cannot accept new alerts while paused. Resume from the top bar when you are ready."
+                  ? t("You cannot accept new alerts while paused. Resume from the top bar when you are ready.")
                   : fresh > 0
-                    ? "Open a new alert on the left, check the clip and location, then accept it."
-                    : `New ${service} alerts appear on the left as soon as an operator sends them.`}
+                    ? t("Open a new alert on the left, check the clip and location, then accept it.")
+                    : t("New {0} alerts appear on the left as soon as an operator sends them.", service)}
               </p>
             </div>
           ) : (

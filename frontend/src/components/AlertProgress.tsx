@@ -1,9 +1,12 @@
+import { t } from "../i18n/messages";
 import { formatTime, stationDistance } from "../format";
-import { ALERT_FLOW, ALERT_STATUS_LABELS, SERVICE_LABELS } from "../labels";
+import { ALERT_FLOW, ALERT_STATUS_LABELS, SERVICE_SHORT_LABELS } from "../labels";
 import type { IncidentAlert } from "../types/api";
+import { AlertStatusBadge } from "./Badges";
+import { AlertFollowUp } from "./AlertFollowUp";
 
 /** Where each alerted service is in its intervention: Sent → Accepted → En route → On scene → Resolved. */
-export function AlertProgress({ alerts }: { alerts: IncidentAlert[] }) {
+export function AlertProgress({ alerts, onChanged }: { alerts: IncidentAlert[]; onChanged?: () => void }) {
   if (alerts.length === 0) return null;
   return (
     <ul className="alert-progress">
@@ -12,24 +15,30 @@ export function AlertProgress({ alerts }: { alerts: IncidentAlert[] }) {
         return (
           <li key={alert.id}>
             <div className="progress-head">
-              <strong>{SERVICE_LABELS[alert.serviceType]}</strong>
-              <span className="small muted">
-                {alert.assignedOperator ? `Accepted by ${alert.assignedOperator}` : "Waiting for an operator to accept"} · sent{" "}
-                {formatTime(alert.sentAt)}
+              <div className="progress-service">
+                <strong>{SERVICE_SHORT_LABELS[alert.serviceType]}</strong>
+                <AlertStatusBadge status={alert.status} />
+              </div>
+              <span className="progress-handler" title={t("Sent {0}{1}", formatTime(alert.sentAt), alert.acceptedAt ? t(" · accepted {0}", formatTime(alert.acceptedAt)) : "")}>
+                {alert.assignedOperator ?? (alert.offeredTo ? t("Offered to {0}", alert.offeredTo) : t("Waiting for response"))}
               </span>
               {alert.station && (
-                <span className="small muted">
+                <span className="progress-station" title={`${alert.station.name} · ${stationDistance(alert.station)}${alert.station.address ? ` · ${alert.station.address}` : ""}`}>
                   {alert.station.name} · {stationDistance(alert.station)}
                 </span>
               )}
+              {alert.dispatchReason && <span className="progress-reason assessment-chip" title={alert.dispatchReason}>{alert.dispatchReason}</span>}
             </div>
-            <ol className="steps" aria-label={`${SERVICE_LABELS[alert.serviceType]}: ${ALERT_STATUS_LABELS[alert.status]}`}>
+            <ol className="steps" aria-label={`${SERVICE_SHORT_LABELS[alert.serviceType]}: ${ALERT_STATUS_LABELS[alert.status]}`}>
               {ALERT_FLOW.map((step, index) => (
-                <li key={step} className={index < reached ? "done" : index === reached ? "current" : undefined}>
-                  {step === "SENT" ? "Sent" : ALERT_STATUS_LABELS[step]}
+                <li key={step} title={step === "SENT" ? t("Sent") : ALERT_STATUS_LABELS[step]}
+                  aria-current={index === reached ? "step" : undefined}
+                  className={index < reached ? "done" : index === reached ? "current" : undefined}>
+                  {step === "SENT" ? t("Sent") : ALERT_STATUS_LABELS[step]}
                 </li>
               ))}
             </ol>
+            {alert.status === "SENT" && onChanged && <AlertFollowUp alert={alert} onChanged={onChanged} />}
           </li>
         );
       })}

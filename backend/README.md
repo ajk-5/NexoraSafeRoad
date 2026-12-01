@@ -81,16 +81,19 @@ Full schemas: http://localhost:8000/docs.
 ```text
 POST /api/auth/login                    {username, password} -> {token, operator}; role comes from the database
 POST /api/auth/password                 {currentPassword, newPassword} -> {token, operator}; replaces the session token
+POST /api/auth/unlock-request           {username} -> 204; flags a locked account for super admin review
 POST /api/auth/logout                   ends the session (an admin's incident goes back to the queue)
 GET  /api/operators/me                  me, with currentIncidentId
 POST /api/operators/heartbeat           every 30 s
 POST /api/operators/pause | resume      availability
 GET  /api/operators                     SUPERADMIN: every account and its availability
 POST /api/operators                     SUPERADMIN: {username, displayName, role, password}
+POST /api/operators/{id}/unlock         SUPERADMIN: clears the account lock and any pending unlock request
 ```
 
-New accounts: username 3–64 characters (letters, digits, `.`, `_`, `-`), unique whatever the case
-(`409 USERNAME_TAKEN`); passwords must be 15–128 characters, excluding common passwords and repeated patterns. Long passphrases, spaces and Unicode are supported. The same rules apply to password changes and new demo accounts. Existing logins keep working; users upgrade passwords in Settings. New accounts start `OFFLINE` until they sign in. Validation errors do not echo submitted passwords.
+New account usernames use 3–64 characters (letters, digits, `.`, `_`, `-`) and must be unique regardless of case (`409 USERNAME_TAKEN`). Passwords must be 12–128 characters with uppercase, lowercase, a digit, and a punctuation mark or symbol. The server checks the same rules for password changes and newly seeded accounts. New accounts start `OFFLINE` until they sign in.
+
+For operator and emergency service accounts, the third consecutive wrong password returns `423 ACCOUNT_LOCKED`. Super admin accounts are exempt, including during password changes and when earlier lockout records exist. The super admin list exposes `locked` and `unlockRequestedAt` for reviewing unlock requests. The unlock request endpoint returns `204` for each valid username. [Password policy and recovery](../docs/SECURITY.md)
 
 **Incidents (admin review)**
 
@@ -155,13 +158,28 @@ POST /api/training/worker/jobs/{id}/progress | end    PUT /api/training/worker/j
 - **Timeouts.** A background job marks operators without a heartbeat `OFFLINE`, puts their locked
   incident back in the queue and reassigns it. Signing out hands it over immediately.
 - **Alerts.** Sending creates one alert per selected service. Every operator of that service sees
-  it; the first `ACTIVE` one to accept takes it and becomes `BUSY`. The incident becomes
+  it. The first eligible operator to accept becomes its owner. Police can also accept while
+  `BUSY` and stay busy until their last intervention closes. The incident becomes
   `IN_PROGRESS` when a service accepts and `RESOLVED` when every service has resolved.
 - **Current work** is computed from the incidents and alerts tables, never stored on the operator,
   so the two cannot disagree.
 - `possibleInjuries` is true when a person is visible, a vehicle is on fire or overturned.
 
 ## Suggested response
+
+### Decisions and response targets
+
+Operators have a 90-second review target measured from assignment. The countdown is advisory. They can return to video verification before dispatch and reopen their own rejected detections when available.
+
+The responsible operator can revise an open dispatch through `POST /api/incidents/{id}/revise`. Accepted interventions retain their service, station, operator and progress. Pending services can be added, withdrawn or notified with revised details. An empty selection withdraws a dispatch whose services are all pending. Revision and hand-off actions are recorded in `incident_actions`.
+
+After 90 seconds without acceptance, the responsible operator can send a manual follow-up through `POST /api/alerts/{id}/remind`. Each reminder starts another 90-second response window. The platform flags overdue responses and records each reminder. Dispatchers initiate follow-ups themselves.
+
+A service operator can pass an unaccepted alert through `POST /api/alerts/{id}/pass`. It is offered to the next connected, eligible operator of that service. If none is available, the alert stays pending in the service queue and the dispatcher retains its follow-up controls.
+
+`GET /api/statistics/me` returns the signed-in operator's reviewed incidents or accepted interventions, their percentage of the corresponding total, completed work, and the proportion of timed responses within 90 seconds. Review timing excludes legacy records without both timestamps.
+
+Missing incident addresses are resolved in the background through the IGN Geoplateforme address index, including older incidents. Results within 150 metres populate `location` and are reused for the same camera coordinates. Explicit camera labels are preserved. If lookup is unavailable, dispatch continues with GPS coordinates and address lookup retries later. [IGN geocoding service](https://cartes.gouv.fr/aide/fr/guides-utilisateur/utiliser-les-services-de-la-geoplateforme/geocodage/)
 
 The AI reports what it saw (vehicles, people, fire, overturned vehicle); the backend decides which
 services to suggest, each with a reason (`services/ai_service.py`):
@@ -173,7 +191,9 @@ services to suggest, each with a reason (`services/ai_service.py`):
 | Firefighters (Pompiers) | A vehicle on fire or overturned |
 | Road assistance (Dépannage) | 2+ vehicles, or a vehicle overturned or burnt |
 
-The admin can add or remove services before sending.
+The admin reviews the suggested reason for each selected service and can replace it with an observation from the clip. A manually added service needs a reason in the console. Both `/draft` and `/send` accept a `reasons` object keyed by service. The recipient sees the final `dispatchReason`. Older clients can omit `reasons`.
+
+`POST /api/alerts/{id}/accept` accepts an optional body such as `{"status":"EN_ROUTE"}`. Choices are `ACCEPTED`, `EN_ROUTE` and `ON_SCENE`. An empty request acknowledges receipt. Each choice claims the alert and records the first status in one transaction. `currentIncidentIds` lists open assignments, with the oldest claim also available as `currentIncidentId`.
 
 ## Nearest stations
 

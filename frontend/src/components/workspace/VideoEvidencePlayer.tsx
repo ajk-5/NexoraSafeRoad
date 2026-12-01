@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { formatTime, formatVideoTime } from "../../format";
@@ -8,6 +9,22 @@ interface Props {
   url: string | null;
   cameraId: string;
   detectedAt: string;
+}
+
+/** Confirmed incidents keep their footage available on demand. */
+export function VideoEvidence({ reviewOnly, ...props }: Props & { reviewOnly: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!reviewOnly) return <VideoEvidencePlayer {...props} />;
+  return (
+    <section className="video-review">
+      <button type="button" className="btn btn-secondary btn-sm" onClick={() => setExpanded((value) => !value)}
+        aria-expanded={expanded} aria-controls="review-video">
+        <Icon name={expanded ? "chevronDown" : "camera"} size="sm" />
+        {expanded ? t("Hide accident video") : t("Review accident video")}
+      </button>
+      {expanded && <div id="review-video"><VideoEvidencePlayer {...props} /></div>}
+    </section>
+  );
 }
 
 type LoadState = "loading" | "ready" | "error";
@@ -50,8 +67,8 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
 
   const caption = (
     <p className="video-caption">
-      Camera <span className="mono">{cameraId}</span> · recorded around the detection at {formatTime(detectedAt)}
-      {duration > 0 && ` · ${formatVideoTime(duration)} long`}
+      {t("Camera")} <span className="mono">{cameraId}</span> {t("· recorded around the detection at")} {formatTime(detectedAt)}
+      {duration > 0 && t(" · {0} long", formatVideoTime(duration))}
     </p>
   );
 
@@ -59,15 +76,15 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
     // The AI uploads the clip once it has recorded the seconds after the detection.
     const late = Date.now() - Date.parse(detectedAt) > CLIP_GRACE_MS;
     return (
-      <Card title="Video evidence" icon="camera" className="video-card">
+      <Card title={t("Video evidence")} icon="camera" className="video-card">
         <div className="video-frame">
           <div className="video-overlay">
             <Icon name={late ? "videoOff" : "clock"} size="lg" />
-            <strong>{late ? "No clip received" : "Clip not uploaded yet"}</strong>
+            <strong>{late ? t("No clip received") : t("Clip not uploaded yet")}</strong>
             <span>
               {late
-                ? "The AI did not send a clip for this incident. Decide from the AI assessment and location, or check the camera directly."
-                : "The AI sends the clip shortly after the detection. It appears here automatically."}
+                ? t("The AI did not send a clip for this incident. Decide from the AI assessment and location, or check the camera directly.")
+                : t("The AI sends the clip shortly after the detection. It appears here automatically.")}
             </span>
           </div>
         </div>
@@ -102,7 +119,7 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
   };
 
   return (
-    <Card title="Video evidence" icon="camera" className="video-card">
+    <Card title={t("Video evidence")} icon="camera" className="video-card">
       <div className={`video-player${fullscreen ? " is-fullscreen" : ""}`} ref={playerRef}>
         <div className="video-frame">
           <video
@@ -112,7 +129,7 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
             muted
             playsInline
             preload="metadata"
-            aria-label={`Clip from camera ${cameraId}`}
+            aria-label={t("Clip from camera {0}", cameraId)}
             onClick={togglePlay}
             onLoadedMetadata={(event) => {
               setDuration(event.currentTarget.duration);
@@ -127,33 +144,33 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
           {load === "loading" && (
             <div className="video-overlay" role="status">
               <span className="spinner" aria-hidden="true" />
-              <span>Loading clip…</span>
+              <span>{t("Loading clip…")}</span>
             </div>
           )}
           {load === "error" && (
             <div className="video-overlay" role="alert">
               <Icon name="videoOff" size="lg" />
-              <strong>Video unavailable</strong>
-              <span>The clip could not be played in this browser.</span>
+              <strong>{t("Video unavailable")}</strong>
+              <span>{t("The clip could not be played in this browser.")}</span>
               <div className="video-overlay-actions">
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => setAttempt((n) => n + 1)}>
                   <Icon name="refresh" size="sm" />
-                  Retry
+                  {t("Retry")}
                 </button>
                 <a className="btn btn-ghost btn-sm" href={url} download>
                   <Icon name="download" size="sm" />
-                  Download clip
+                  {t("Download clip")}
                 </a>
               </div>
             </div>
           )}
         </div>
 
-        <div className="video-controls" role="group" aria-label="Video controls">
-          <button type="button" className="btn btn-primary btn-icon" onClick={togglePlay} disabled={load !== "ready"} aria-label={playing ? "Pause" : "Play"}>
+        <div className="video-controls" role="group" aria-label={t("Video controls")}>
+          <button type="button" className="btn btn-primary btn-icon" onClick={togglePlay} disabled={load !== "ready"} aria-label={playing ? t("Pause") : t("Play")}>
             <Icon name={playing ? "pause" : "play"} />
           </button>
-          <button type="button" className="btn btn-ghost btn-icon" onClick={replay} disabled={load !== "ready"} aria-label="Replay from the start">
+          <button type="button" className="btn btn-ghost btn-icon" onClick={replay} disabled={load !== "ready"} aria-label={t("Replay from the start")}>
             <Icon name="replay" />
           </button>
           <span className="video-time num" aria-hidden="true">
@@ -168,8 +185,8 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
             value={Math.min(time, duration || 0)}
             onChange={(event) => seek(Number(event.target.value))}
             disabled={load !== "ready"}
-            aria-label="Position in the clip"
-            aria-valuetext={`${formatVideoTime(time)} of ${formatVideoTime(duration)}`}
+            aria-label={t("Position in the clip")}
+            aria-valuetext={t("{0} of {1}", formatVideoTime(time), formatVideoTime(duration))}
             style={{ "--progress": `${duration ? (time / duration) * 100 : 0}%` } as CSSProperties}
           />
           <button
@@ -177,7 +194,7 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
             className="btn btn-ghost btn-icon"
             onClick={() => setMuted((value) => !value)}
             disabled={load !== "ready"}
-            aria-label={muted ? "Unmute" : "Mute"}
+            aria-label={muted ? t("Unmute") : t("Mute")}
             aria-pressed={!muted}
           >
             <Icon name={muted ? "mute" : "volume"} />
@@ -187,7 +204,7 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
             className="btn btn-ghost btn-icon"
             onClick={toggleFullscreen}
             disabled={load === "error"}
-            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+            aria-label={fullscreen ? t("Exit full screen") : t("Full screen")}
           >
             <Icon name={fullscreen ? "minimize" : "maximize"} />
           </button>

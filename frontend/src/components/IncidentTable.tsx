@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -11,14 +12,14 @@ export type Column = "incident" | "detected" | "location" | "severity" | "status
 
 const HEADERS: Record<Column, string> = {
   incident: "Incident",
-  detected: "Detected",
-  location: "Location",
-  severity: "Severity",
-  status: "Status",
-  handler: "Handled by",
-  decisionTime: "Time to decision",
-  closed: "Closed",
-  ours: "Your service",
+  detected: t("Detected"),
+  location: t("Location"),
+  severity: t("Severity"),
+  status: t("Status"),
+  handler: t("Handled by"),
+  decisionTime: t("Time to decision"),
+  closed: t("Closed"),
+  ours: t("Your service"),
 };
 
 interface Props {
@@ -96,7 +97,7 @@ function cell(column: Column, incident: Incident, linkFor: (incident: Incident) 
       return (
         <>
           {incident.assignedAdmin ?? <span className="subtle">—</span>}
-          {incident.canEdit && <span className="you-tag"> You</span>}
+          {incident.canEdit && <span className="you-tag"> {t("You")}</span>}
         </>
       );
     case "decisionTime":

@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+    font-family: 'Inter Variable', sans-serif;
+    background-color: #ffffff;
+    color: #0f172a;
+    overflow-x: hidden;
+}
+
+.bg-grid-pattern {
+    background-image: radial-gradient(rgba(0, 102, 255, 0.12) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+.ping-ring {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid #ef4444;
+    animation: pingRing 1.8s cubic-bezier(0, 0.2, 0.8, 1) infinite;
+}
+
+@keyframes pingRing {
+    0% { transform: scale(0.8); opacity: 1; }
+    100% { transform: scale(2.4); opacity: 0; }
+}
+
+.hero-bg-gradient {
+    background: radial-gradient(circle at 85% 20%, rgba(0, 102, 255, 0.22) 0%, rgba(56, 189, 248, 0.1) 35%, rgba(255, 255, 255, 0) 70%);
+}
+
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}

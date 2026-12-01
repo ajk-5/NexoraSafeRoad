@@ -34,4 +34,9 @@ STATIONS_FILE = Path(os.environ.get("STATIONS_FILE", BACKEND_DIR / "data" / "sta
 SEED_DEMO_OPERATORS = os.environ.get("SEED_DEMO_OPERATORS", "0") == "1"
 DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "")
 
+# Consecutive failures before an operator needs unlocking. Super admins are exempt.
+MAX_FAILED_LOGINS = 3
+REVIEW_TARGET_SECONDS = 90
+FOLLOW_UP_SECONDS = 90
+
 CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")

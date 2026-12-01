@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -54,11 +55,11 @@ export function IncidentQueue({ incidents, error, onRetry, operator, selectedId,
     <section className="queue" aria-labelledby="queue-title">
       <div className="queue-header">
         <div className="queue-title-row">
-          <h2 id="queue-title">Incident queue</h2>
+          <h2 id="queue-title">{t("Incident queue")}</h2>
           <button
             type="button"
             className="btn btn-ghost btn-icon btn-sm"
-            aria-label={searching ? "Close search" : "Search incidents"}
+            aria-label={searching ? t("Close search") : t("Search incidents")}
             aria-expanded={searching}
             onClick={() => {
               setSearching((value) => !value);
@@ -70,26 +71,26 @@ export function IncidentQueue({ incidents, error, onRetry, operator, selectedId,
         </div>
         {searching && (
           <label className="input-with-icon">
-            <span className="visually-hidden">Search by ID, location, camera or operator</span>
+            <span className="visually-hidden">{t("Search by ID, location, camera or operator")}</span>
             <Icon name="search" size="sm" />
             <input
               className="input input-sm"
               type="search"
-              placeholder="ID, location, camera…"
+              placeholder={t("ID, location, camera…")}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               autoFocus
             />
           </label>
         )}
-        <SegmentedControl label="Show" segments={segments} value={filter} onChange={onFilter} block />
+        <SegmentedControl label={t("Show")} segments={segments} value={filter} onChange={onFilter} block />
         <div className="queue-order">
-          <span className="small muted">Order</span>
+          <span className="small muted">{t("Order")}</span>
           <SegmentedControl
-            label="Order"
+            label={t("Order")}
             segments={[
-              { key: "priority", label: "Priority" },
-              { key: "newest", label: "Newest" },
+              { key: "priority", label: t("Priority") },
+              { key: "newest", label: t("Newest") },
             ]}
             value={order}
             onChange={setOrder}
@@ -106,7 +107,7 @@ export function IncidentQueue({ incidents, error, onRetry, operator, selectedId,
           error ? (
             <ErrorState message={error} onRetry={onRetry} />
           ) : (
-            <LoadingState rows={4} height={104} label="Loading incidents" />
+            <LoadingState rows={4} height={104} label={t("Loading incidents")} />
           )
         ) : (
           <>
@@ -114,7 +115,7 @@ export function IncidentQueue({ incidents, error, onRetry, operator, selectedId,
             {shown.length === 0 ? (
               <QueueEmpty filter={filter} query={query} paused={operator.status === "PAUSED"} />
             ) : (
-              <ol className="queue-list" aria-label={`${shown.length} incidents, ${order === "priority" ? "most urgent first" : "newest first"}`}>
+              <ol className="queue-list" aria-label={`${shown.length} incidents, ${order === "priority" ? t("most urgent first") : t("newest first")}`}>
                 {shown.map((incident) => (
                   <li key={incident.id}>
                     <IncidentCard
@@ -136,22 +137,22 @@ export function IncidentQueue({ incidents, error, onRetry, operator, selectedId,
 }
 
 function QueueEmpty({ filter, query, paused }: { filter: QueueFilter; query: string; paused: boolean }) {
-  if (query.trim()) return <EmptyState compact icon="search" title="No match" >Nothing in the queue matches “{query.trim()}”.</EmptyState>;
+  if (query.trim()) return <EmptyState compact icon="search" title={t("No match")} >{t("Nothing in the queue matches “")}{query.trim()}”.</EmptyState>;
   if (filter === "mine") {
     return (
-      <EmptyState compact icon="user" title="Nothing assigned to you">
-        {paused ? "You are paused, so no incident is assigned to you." : "New incidents are assigned to you automatically."}
+      <EmptyState compact icon="user" title={t("Nothing assigned to you")}>
+        {paused ? t("You are paused, so no incident is assigned to you.") : t("New incidents are assigned to you automatically.")}
       </EmptyState>
     );
   }
   if (filter === "all") {
     return (
-      <EmptyState compact icon="shieldCheck" title="All clear">
-        No open incident right now. New detections appear here automatically.
+      <EmptyState compact icon="shieldCheck" title={t("All clear")}>
+        {t("No open incident right now. New detections appear here automatically.")}
       </EmptyState>
     );
   }
-  return <EmptyState compact icon="inbox" title="Nothing here">No open incident matches this filter.</EmptyState>;
+  return <EmptyState compact icon="inbox" title={t("Nothing here")}>{t("No open incident matches this filter.")}</EmptyState>;
 }
 
 /**
@@ -174,7 +175,7 @@ function useNewIncidents(open: Incident[], selectedId: number | null) {
     arrived.forEach((i) => seen.current?.add(i.id));
     setFresh((previous) => new Set([...previous, ...arrived.map((i) => i.id)]));
     const high = arrived.filter((i) => i.severity === "HIGH");
-    if (high[0]) setAnnouncement(`New high-severity incident ${high[0].reference} at ${locationLabel(high[0])}.`);
+    if (high[0]) setAnnouncement(t("New high-severity incident {0} at {1}.", high[0].reference, locationLabel(high[0])));
   }, [open]);
 
   useEffect(() => {

@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import type { ReactNode } from "react";
 
 import { Icon, type IconName } from "./Icon";
@@ -111,7 +112,7 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({ title = "Could not load this", message, onRetry }: { title?: string; message: string; onRetry?: () => void }) {
+export function ErrorState({ title = t("Could not load this"), message, onRetry }: { title?: string; message: string; onRetry?: () => void }) {
   return (
     <div className="state error" role="alert">
       <div className="state-icon">
@@ -122,7 +123,7 @@ export function ErrorState({ title = "Could not load this", message, onRetry }: 
       {onRetry && (
         <button type="button" className="btn btn-secondary" onClick={onRetry}>
           <Icon name="refresh" size="sm" />
-          Retry
+          {t("Retry")}
         </button>
       )}
     </div>
@@ -130,7 +131,7 @@ export function ErrorState({ title = "Could not load this", message, onRetry }: 
 }
 
 /** Grey placeholder blocks in the shape of the content being loaded. */
-export function LoadingState({ rows = 3, height = 56, label = "Loading" }: { rows?: number; height?: number; label?: string }) {
+export function LoadingState({ rows = 3, height = 56, label = t("Loading") }: { rows?: number; height?: number; label?: string }) {
   return (
     <div className="skeleton-stack" role="status" aria-label={label}>
       {Array.from({ length: rows }, (_, index) => (
@@ -172,11 +173,11 @@ export function StaleNotice({ message, onRetry }: { message: string; onRetry: ()
   return (
     <Notice
       tone="warning"
-      title="Connection problem — this data may be outdated"
+      title={t("Connection problem — this data may be outdated")}
       actions={
         <button type="button" className="btn btn-secondary btn-sm" onClick={onRetry}>
           <Icon name="refresh" size="sm" />
-          Retry now
+          {t("Retry now")}
         </button>
       }
     >
@@ -237,15 +238,15 @@ export function Pagination({ page, pageCount, total, pageSize, onPage }: { page:
   return (
     <nav className="pagination" aria-label="Pages">
       <span>
-        {first}–{last} of {total}
+        {first}–{last} {t("of")} {total}
       </span>
       <div className="pagination-buttons">
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPage(page - 1)} disabled={page === 0}>
           <Icon name="chevronLeft" size="sm" />
-          Previous
+          {t("Previous")}
         </button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => onPage(page + 1)} disabled={page >= pageCount - 1}>
-          Next
+          {t("Next")}
           <Icon name="chevronRight" size="sm" />
         </button>
       </div>

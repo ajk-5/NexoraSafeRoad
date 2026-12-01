@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import AwareDatetime, Field
+from pydantic import AwareDatetime, Field, StringConstraints
 
 from ..models import AlertStatus, IncidentStatus, ServiceType, Severity
 from . import Schema
@@ -32,6 +33,7 @@ class ServiceSelection(Schema):
     # The station picked for a service (GET /incidents/{id}/stations); a selected service
     # left out here gets its nearest station.
     stations: dict[ServiceType, str] = {}
+    reasons: dict[ServiceType, Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=240)]] | None = None
 
 
 class SendAlertRequest(ServiceSelection):
@@ -46,12 +48,25 @@ class SuggestedService(Schema):
 class IncidentAlert(Schema):
     id: int
     service_type: ServiceType
+    dispatch_reason: str | None
     status: AlertStatus
     assigned_operator: str | None  # display name
     station: StationOut | None  # who was called; None when there was no station data
     sent_at: datetime
     accepted_at: datetime | None
     resolved_at: datetime | None
+    last_reminded_at: datetime | None
+    reminder_count: int
+    follow_up_due_at: datetime
+    can_remind: bool
+    offered_to: str | None
+
+
+class IncidentActionOut(Schema):
+    id: int
+    actor_name: str
+    message: str
+    created_at: datetime
 
 
 class IncidentOut(Schema):
@@ -76,7 +91,11 @@ class IncidentOut(Schema):
     resolved_at: datetime | None
     assigned_admin: str | None  # display name of the admin reviewing (or who reviewed) it
     can_edit: bool  # false means read-only for this viewer
+    can_revise: bool
+    review_due_at: datetime | None
     suggested_services: list[SuggestedService]
     selected_services: list[ServiceType]
+    service_reasons: dict[ServiceType, str]
     selected_stations: dict[ServiceType, str]  # the admin's station choices so far
     alerts: list[IncidentAlert]
+    actions: list[IncidentActionOut]

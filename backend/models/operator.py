@@ -23,6 +23,11 @@ class Operator(Base):
     last_seen_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     # Used to spread incidents fairly: the admin who waited longest gets the next one.
     last_assigned_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    failed_login_attempts: Mapped[int | None] = mapped_column(default=0)
+    locked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    unlock_requested_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    # Honor an outstanding timed lock from an earlier installation.
+    locked_until: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 

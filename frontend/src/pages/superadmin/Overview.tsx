@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useMemo } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -22,7 +23,7 @@ export function SuperadminOverview() {
   const { incidents } = useLive();
   return (
     <>
-      <PageHeader description="Aggregated figures for the whole platform. No personal data: operators are not ranked." />
+      <PageHeader description={t("Aggregated figures for the whole platform. No personal data: operators are not ranked.")} />
       <DataView data={statistics.data} error={statistics.error} onRetry={statistics.reload}>
         {(stats) => <AnalyticsBody stats={stats} incidents={incidents.data} />}
       </DataView>
@@ -41,8 +42,8 @@ function AnalyticsBody({ stats, incidents }: { stats: Statistics; incidents: Inc
   if (stats.totalIncidents === 0) {
     return (
       <Card>
-        <EmptyState icon="chart" title="No data yet">
-          Figures appear once the AI has reported incidents.
+        <EmptyState icon="chart" title={t("No data yet")}>
+          {t("Figures appear once the AI has reported incidents.")}
         </EmptyState>
       </Card>
     );
@@ -51,24 +52,24 @@ function AnalyticsBody({ stats, incidents }: { stats: Statistics; incidents: Inc
   return (
     <>
       <p className="analytics-summary">
-        <strong>{stats.totalIncidents}</strong> incidents detected, <strong>{confirmed}</strong> confirmed as real accidents
+        <strong>{stats.totalIncidents}</strong> {t("incidents detected,")} <strong>{confirmed}</strong> {t("confirmed as real accidents")}
         {reviewed > 0 && (
           <>
             {" "}
-            (<strong>{percent(rejected / reviewed)}</strong> of reviewed detections were false alarms)
+            (<strong>{percent(rejected / reviewed)}</strong> {t("of reviewed detections were false alarms)")}
           </>
         )}
         .
         {decisionSeconds !== null && (
-          <span title="From detection to the operator's decision, including time waiting in the queue (latest 100 incidents)">
+          <span title={t("From detection to the operator's decision, including time waiting in the queue (latest 100 incidents)")}>
             {" "}
-            Operators decide in <strong>{formatDuration(decisionSeconds, true)}</strong> on average
+            {t("Operators decide in")} <strong>{formatDuration(decisionSeconds, true)}</strong> {t("on average")}
           </span>
         )}
         {stats.averageResponseSeconds !== null && (
-          <span title="From the alert being sent to a service operator accepting it">
-            {decisionSeconds !== null ? "; services" : " Services"} accept alerts in{" "}
-            <strong>{formatDuration(stats.averageResponseSeconds, true)}</strong> on average
+          <span title={t("From the alert being sent to a service operator accepting it")}>
+            {decisionSeconds !== null ? t("; services") : t(" Services")} {t("accept alerts in")}{" "}
+            <strong>{formatDuration(stats.averageResponseSeconds, true)}</strong> {t("on average")}
           </span>
         )}
         {(decisionSeconds !== null || stats.averageResponseSeconds !== null) && "."}
@@ -76,32 +77,32 @@ function AnalyticsBody({ stats, incidents }: { stats: Statistics; incidents: Inc
 
       <div className="grid-2">
         <ChartCard
-          title="Incidents per day"
-          description="Last 7 days"
+          title={t("Incidents per day")}
+          description={t("Last 7 days")}
           rows={stats.incidentsPerDay.map((d) => ({ name: formatDay(d.date), count: d.count }))}
         />
         <ChartCard
-          title="Severity"
-          description="All incidents, as estimated by the AI"
+          title={t("Severity")}
+          description={t("All incidents, as estimated by the AI")}
           rows={SEVERITIES.map((s) => ({ name: SEVERITY_LABELS[s], count: stats.incidentsBySeverity[s], color: SEVERITY_COLORS[s] }))}
         />
         <ChartCard
-          title="Outcome of detections"
-          description={reviewed === 0 ? "Nothing reviewed yet" : `${percent(confirmed / reviewed)} of reviewed detections were real accidents`}
+          title={t("Outcome of detections")}
+          description={reviewed === 0 ? t("Nothing reviewed yet") : t("{0} of reviewed detections were real accidents", percent(confirmed / reviewed))}
           rows={[
-            { name: "Confirmed", count: confirmed, color: "#15803d" },
-            { name: "False alarm", count: rejected, color: "#64748b" },
-            { name: "Not decided yet", count: undecided, color: "#d97706" },
+            { name: t("Confirmed"), count: confirmed, color: "#15803d" },
+            { name: t("False alarm"), count: rejected, color: "#64748b" },
+            { name: t("Not decided yet"), count: undecided, color: "#d97706" },
           ]}
         />
         <ChartCard
-          title="Alerts by service"
+          title={t("Alerts by service")}
           rows={SERVICES.map((s) => ({ name: SERVICE_SHORT_LABELS[s], count: stats.alertsByService[s] }))}
-          empty="No alert sent yet."
+          empty={t("No alert sent yet.")}
         />
         <ChartCard
-          title="Incidents by camera"
-          description="Where incidents are detected"
+          title={t("Incidents by camera")}
+          description={t("Where incidents are detected")}
           rows={Object.entries(stats.incidentsByCamera)
             .sort((a, b) => b[1] - a[1])
             .map(([name, count]) => ({ name, count }))}
@@ -128,8 +129,8 @@ function ChartCard({ title, description, rows, empty }: { title: string; descrip
     <Card title={title} icon="chart">
       {description && <p className="chart-description">{description}</p>}
       {total === 0 ? (
-        <EmptyState compact icon="chart" title="Nothing to show">
-          {empty ?? "No data for this chart yet."}
+        <EmptyState compact icon="chart" title={t("Nothing to show")}>
+          {empty ?? t("No data for this chart yet.")}
         </EmptyState>
       ) : (
         <figure className="chart" aria-label={title}>
@@ -147,7 +148,7 @@ function ChartCard({ title, description, rows, empty }: { title: string; descrip
                   color: theme === "dark" ? "#e2e8f0" : "#0f172a",
                 }}
               />
-              <Bar dataKey="count" name="Count" radius={[4, 4, 0, 0]} maxBarSize={48}>
+              <Bar dataKey="count" name={t("Count")} radius={[4, 4, 0, 0]} maxBarSize={48}>
                 {rows.map((row) => (
                   <Cell key={row.name} fill={row.color ?? bar} />
                 ))}

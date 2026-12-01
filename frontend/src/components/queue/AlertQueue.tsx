@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { memo, useMemo } from "react";
 import { Link } from "react-router";
 
@@ -22,9 +23,9 @@ interface Props {
 }
 
 const EMPTY: Record<AlertFilter, { title: string; text: string }> = {
-  new: { title: "No new alert", text: "New alerts for your service appear here automatically." },
-  mine: { title: "Nothing accepted by you", text: "Alerts you accept are listed here." },
-  all: { title: "No alert yet", text: "Alerts for your service appear here as soon as an operator sends them." },
+  new: { title: t("No new alert"), text: t("New alerts for your service appear here automatically.") },
+  mine: { title: t("Nothing accepted by you"), text: t("Alerts you accept are listed here.") },
+  all: { title: t("No alert yet"), text: t("Alerts for your service appear here as soon as an operator sends them.") },
 };
 
 /** The service operator's queue: their running intervention, then new alerts, then history. */
@@ -38,16 +39,16 @@ export function AlertQueue({ alerts, error, onRetry, operator, selectedIncidentI
     <section className="queue" aria-labelledby="queue-title">
       <div className="queue-header">
         <div className="queue-title-row">
-          <h2 id="queue-title">Alerts for your service</h2>
+          <h2 id="queue-title">{t("Alerts for your service")}</h2>
         </div>
-        <SegmentedControl label="Show" segments={segments} value={filter} onChange={onFilter} block />
+        <SegmentedControl label={t("Show")} segments={segments} value={filter} onChange={onFilter} block />
       </div>
       <div className="queue-body">
         {alerts === undefined ? (
           error ? (
             <ErrorState message={error} onRetry={onRetry} />
           ) : (
-            <LoadingState rows={4} height={96} label="Loading alerts" />
+            <LoadingState rows={4} height={96} label={t("Loading alerts")} />
           )
         ) : (
           <>
@@ -87,8 +88,8 @@ const AlertCard = memo(function AlertCard({ alert, to, selected, mine, now }: { 
     >
       <div className="queue-card-top">
         <SeverityBadge severity={alert.severity} />
-        {alert.canUpdate && <span className="you-tag">Your intervention</span>}
-        <time className="queue-card-time" dateTime={alert.sentAt} title={`Sent at ${formatTime(alert.sentAt)}`}>
+        {alert.canUpdate && <span className="you-tag">{t("Your intervention")}</span>}
+        <time className="queue-card-time" dateTime={alert.sentAt} title={t("Sent at {0}", formatTime(alert.sentAt))}>
           {elapsed(alert.sentAt, now)}
         </time>
       </div>
@@ -101,10 +102,10 @@ const AlertCard = memo(function AlertCard({ alert, to, selected, mine, now }: { 
         <AlertStatusBadge status={alert.status} />
         <span className="queue-card-ref mono">{alert.incidentReference}</span>
       </div>
-      {alert.assignedOperator && (
+      {alert.assignedOperator && !alert.canUpdate && (
         <div className="queue-card-handler">
           <Icon name="user" size="sm" />
-          {mine ? "Accepted by you" : `Accepted by ${alert.assignedOperator}`}
+          {mine ? t("Accepted by you") : t("Accepted by {0}", alert.assignedOperator)}
         </div>
       )}
     </Link>

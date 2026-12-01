@@ -33,7 +33,7 @@ class AuthTest(ApiTestCase):
 
     def test_password_change_rotates_the_token_and_preserves_role(self):
         headers = self.login("admin")
-        password = "Three otters cross a river!"
+        password = "Three otters cross 2 rivers!"
         updated = self.post("/api/auth/password", headers, {"currentPassword": PASSWORD, "newPassword": password})
         self.assertEqual(updated["operator"]["role"], "ADMIN")
         self.assertEqual(self.client.get("/api/operators/me", headers=headers).status_code, 401)
@@ -43,7 +43,7 @@ class AuthTest(ApiTestCase):
 
     def test_wrong_current_password_does_not_end_the_session(self):
         headers = self.login("admin")
-        self.post("/api/auth/password", headers, {"currentPassword": "wrong", "newPassword": "Three otters cross a river!"}, expect=403)
+        self.post("/api/auth/password", headers, {"currentPassword": "wrong", "newPassword": "Three otters cross 2 rivers!"}, expect=403)
         self.me(headers)
 
     def test_password_change_rejects_weak_values_without_echoing_passwords(self):

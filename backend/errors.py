@@ -29,3 +29,9 @@ class NotFound(ServiceError):
 
 class Conflict(ServiceError):
     status_code = 409
+
+
+class Locked(ServiceError):
+    """The account is locked after too many failed sign-ins (HTTP 423 Locked)."""
+
+    status_code = 423

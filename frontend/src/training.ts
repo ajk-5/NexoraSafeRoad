@@ -1,3 +1,4 @@
+import { t } from "./i18n/messages";
 // Rules shared by the AI & Training Data pages.
 import { formatMetric } from "./format";
 import type { AIModel, TrainingDataset } from "./types/api";
@@ -12,15 +13,15 @@ export function hasAccidentClass(dataset: TrainingDataset): boolean {
 export function activationWarning(model: AIModel, active: AIModel | undefined): string | null {
   if (!active || model.map50 === null || active.map50 === null || model.map50 >= active.map50) return null;
   return (
-    `"${model.name}" scored ${formatMetric(model.map50)} mAP50, lower than the active model "${active.name}" ` +
-    `(${formatMetric(active.map50)}). The scores come from different validation images, so compare them with care.`
+    t("\"{0}\" scored {1} mAP50, lower than the active model \"{2}\" ", model.name, formatMetric(model.map50), active.name) +
+    t("({0}). The scores come from different validation images, so compare them with care.", formatMetric(active.map50))
   );
 }
 
 /** Dataset uploads: a YOLO-format zip. The server checks the content and its own size limit. */
 export function datasetFileProblem(file: File): string | null {
   const isZip = /\.zip$/i.test(file.name) || ["application/zip", "application/x-zip-compressed"].includes(file.type);
-  if (!isZip) return `"${file.name}" is not a .zip file. Export the dataset as a YOLO zip (data.yaml with train/ and valid/).`;
-  if (file.size === 0) return `"${file.name}" is empty.`;
+  if (!isZip) return t("\"{0}\" is not a .zip file. Export the dataset as a YOLO zip (data.yaml with train/ and valid/).", file.name);
+  if (file.size === 0) return t("\"{0}\" is empty.", file.name);
   return null;
 }

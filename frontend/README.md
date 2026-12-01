@@ -21,9 +21,13 @@ npm run dev          # http://localhost:5173
 The dev server forwards `/api` and `/media` to the backend at `http://localhost:8000`.
 To use another address: `BACKEND_URL=http://host:port npm run dev`.
 
+The public landing page at `/` links to the console at `/login`. Choose **Français** or **English** in the landing page navigation or under **Settings → Language**. Both pages use the same preference saved in this browser.
+
 Sign in with your username and password; the server detects your role and opens its dashboard automatically. New demo accounts use `DEMO_PASSWORD` from the root `.env` and are created only when `SEED_DEMO_OPERATORS=1`: `superadmin`, `admin1`–`admin3`, `police1`, `ambulance1`, `pompiers1`, `depannage1`.
 
-Use **Settings → Change password** to update an existing password. New or changed passwords must be 15–128 characters and avoid common passwords and repeated patterns. Long passphrases are supported. The root `.env` also supplies `BACKEND_URL`; only `VITE_` variables are exposed to client code, so keep credentials out of them.
+Use **Settings → Change password** to update an existing password. The form checks the 12–128 character range, uppercase and lowercase letters, a digit, a symbol, and weak patterns while you type. After three consecutive wrong passwords, use **Contact a super admin to unlock your account** on the sign-in page. Super admins review and clear the lock in **Accounts**. [Password policy and recovery](../docs/SECURITY.md)
+
+The root `.env` also supplies `BACKEND_URL`. Keep credentials out of `VITE_` variables, which are exposed to client code.
 
 ```bash
 npm test             # unit and component tests (Vitest + Testing Library, jsdom)
@@ -61,14 +65,21 @@ the lock, the console reflects it and explains conflicts. **Pause** stops new as
 incident in hand the operator chooses to keep it or return it to the queue.
 
 **Service operators** get the same layout: their alerts on the left (New / Mine / All), the
-incident on the right with *Accept this alert*, then *We're en route → We're on scene → Mark
-resolved*, the responding station on the map and the progress of the other services.
+incident on the right with its dispatch reason and station. Choose *Acknowledge*, *En route* or
+*On scene* before accepting. Police can switch between active interventions in **Mine**. Resolving
+one accident keeps the others open.
 
 **The super admin** follows the platform without taking part in incident handling: no queue, no
 Pause/Resume, no notifications. They train and activate models, review how operators judged the AI's
 predictions, create accounts, and read every incident without being able to change it.
 
 ## Design system
+
+The operational view places the AI recommendation first and starts the location map at street zoom. **Show stations** expands the map to the responding stations. Confirmation removes the camera panel. **Change decision**, **Reopen decision** and **Revise services** provide the available correction paths. Accepted services stay locked in the revision form.
+
+Review and unanswered-service windows are 90 seconds. Overdue service alerts expose **Follow up now** to their responsible dispatcher. Follow-ups send a fresh service notification. Service operators can choose **Pass to another operator** before acceptance.
+
+**Your impact** in the sidebar shows personal counts and contribution percentages. History and assessment details start collapsed. Every severity uses six identical 740 Hz sine-wave beeps at the selected volume, with a sharp 5 ms attack. Low, medium and high severity change only the tempo, with beep starts spaced 650, 400 and 240 ms apart. Alert bursts repeat every 12, 8 and 4 seconds when repetition is enabled.
 
 - **Tokens** — colours, spacing (4–48 px), type, radii and shadows are CSS variables in
   `src/styles/tokens.css`. Dark mode redefines the same tokens (`<html data-theme="dark">`, chosen
@@ -134,6 +145,6 @@ The incident-review role is now labelled **Operator** in the interface. Its stor
 
 Signed-in pages connect to `/api/live` over WebSocket. The session token is sent in the first frame, never in the URL. The server checks for changes to the operator's visible incidents, alerts and assignment every second, using fresh database sessions so updates from other workers are observed. Changed data is then fetched through the existing authenticated API. The socket reconnects automatically; five-second polling remains a fallback while the tab is visible. Reverse proxies must forward WebSocket upgrades for `/api/live`; the Vite proxy already does this.
 
-Open **Settings** in the sidebar to adjust desktop notifications, alert sound, volume, repetition and appearance. Operators hear newly assigned incidents; service operators hear pending alerts for their service. The alternating six-pulse tone repeats every eight seconds by default. Opening a review, accepting an alert, or selecting **Silence these alerts** stops it; new alerts still sound. Preferences are stored per account in this browser.
+Open **Settings** in the sidebar to adjust desktop notifications, alert sound, volume, repetition and appearance. Operators hear newly assigned incidents and unconfirmed high-severity detections. Service operators hear pending alerts for their service. Low, medium and high severity use the same pitch and volume at progressively faster tempos, repeating every 12, 8 and 4 seconds respectively when repetition is enabled. Confirming a serious accident, accepting a service alert, or selecting **Silence these alerts** stops its sound. Serious warnings stay visible until handled. Preferences are stored per account in this browser.
 
 Select **Enable alert sound** once after loading the app, or use **Test alert sound** in Settings. Browsers require user interaction before allowing audio. Keep the app open: sleeping devices, suspended tabs and muted device audio can prevent notifications. No external sound download or browser notification permission is required.

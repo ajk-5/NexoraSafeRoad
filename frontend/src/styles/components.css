@@ -205,19 +205,26 @@
   font-size: var(--text-sm);
 }
 
-/* Workflow status: neutral pill with a coloured dot. */
+/* Workflow status uses the same accent for its tint, outline and dot. */
 .status-badge {
-  background: var(--surface-2);
+  --status-accent: var(--status-closed);
+  background: color-mix(in srgb, var(--status-accent) 13%, var(--surface));
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--status-accent) 35%, var(--border));
   font-weight: 500;
+}
+
+:root:not([data-theme="dark"]) .status-badge {
+  background: color-mix(in srgb, var(--status-accent) 16%, var(--surface));
+  border-color: color-mix(in srgb, var(--status-accent) 60%, var(--border));
+  color: color-mix(in srgb, var(--status-accent) 80%, var(--text));
 }
 
 .status-badge .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--status-closed);
+  background: var(--status-accent);
 }
 
 .status-badge.lg {
@@ -226,28 +233,24 @@
   font-size: var(--text-sm);
 }
 
-.tone-waiting .dot {
-  background: var(--status-waiting);
+.status-badge.tone-waiting {
+  --status-accent: var(--status-waiting);
 }
 
-.tone-review .dot {
-  background: var(--status-review);
+.status-badge.tone-review {
+  --status-accent: var(--status-review);
 }
 
-.tone-sent .dot {
-  background: var(--status-sent);
+.status-badge.tone-sent {
+  --status-accent: var(--status-sent);
 }
 
-.tone-progress .dot {
-  background: var(--status-progress);
+.status-badge.tone-progress {
+  --status-accent: var(--status-progress);
 }
 
-.tone-done .dot {
-  background: var(--status-done);
-}
-
-.tone-closed .dot {
-  background: var(--status-closed);
+.status-badge.tone-done {
+  --status-accent: var(--status-done);
 }
 
 /* A hollow dot for "closed" states, so done vs rejected differ by shape too. */
@@ -1129,4 +1132,20 @@ pre.log {
   line-height: 1.5;
   white-space: pre-wrap;
   word-break: break-word;
+}
+.icon-tip { position: relative; display: inline-flex; align-items: center; }
+.icon-tip-text {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 100% auto;
+  width: max-content;
+  max-width: min(220px, 65vw);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--nav-bg);
+  color: var(--nav-text);
+  box-shadow: var(--shadow);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-align: left;
 }

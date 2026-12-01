@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { useState } from "react";
 
 import { incidentReference } from "../../format";
@@ -9,9 +10,9 @@ import { Icon, type IconName } from "../Icon";
 import { usePopover } from "./usePopover";
 
 const THEMES: { value: ThemeChoice; label: string; icon: IconName }[] = [
-  { value: "light", label: "Light", icon: "sun" },
-  { value: "dark", label: "Dark", icon: "moon" },
-  { value: "system", label: "System", icon: "monitor" },
+  { value: "light", label: t("Light"), icon: "sun" },
+  { value: "dark", label: t("Dark"), icon: "moon" },
+  { value: "system", label: t("System"), icon: "monitor" },
 ];
 
 function initials(name: string): string {
@@ -49,10 +50,10 @@ export function AccountMenu({ operator, onSignOut }: { operator: Operator; onSig
           <span className="account-role">{ROLE_LABELS[operator.role]}</span>
         </span>
         <Icon name="chevronDown" size="sm" className="account-chevron" />
-        <span className="visually-hidden">Account menu</span>
+        <span className="visually-hidden">{t("Account menu")}</span>
       </button>
       {open && (
-        <div className="menu-panel account-panel" id="account-panel" role="region" aria-label="Account">
+        <div className="menu-panel account-panel" id="account-panel" role="region" aria-label={t("Account")}>
           <div className="menu-heading">
             <div className="strong">{operator.displayName}</div>
             <div className="small muted">
@@ -61,7 +62,7 @@ export function AccountMenu({ operator, onSignOut }: { operator: Operator; onSig
           </div>
           <div className="menu-sep" />
           <div className="menu-heading section-title" id="theme-label">
-            Appearance
+            {t("Appearance")}
           </div>
           <div className="segmented block theme-switch" role="group" aria-labelledby="theme-label">
             {THEMES.map((option) => (
@@ -79,28 +80,27 @@ export function AccountMenu({ operator, onSignOut }: { operator: Operator; onSig
             onClick={() => (held === null ? signOut() : setAsking(true))}
           >
             <Icon name="logout" size="sm" />
-            {signingOut ? "Signing out…" : "Sign out"}
+            {signingOut ? t("Signing out…") : t("Sign out")}
           </button>
         </div>
       )}
       {asking && held !== null && (
         <ConfirmDialog
-          title="Sign out?"
+          title={t("Sign out?")}
           icon="logout"
-          confirmLabel="Sign out"
-          busyLabel="Signing out…"
+          confirmLabel={t("Sign out")}
+          busyLabel={t("Signing out…")}
           busy={signingOut}
           onConfirm={signOut}
           onCancel={() => setAsking(false)}
         >
           {operator.role === "ADMIN" ? (
             <p>
-              <strong>{incidentReference(held)}</strong> goes back to the queue and the next available operator gets it. Your
-              confirmation of it is not kept.
+              <strong>{incidentReference(held)}</strong> {t("goes back to the queue and the next available operator gets it. Your confirmation of it is not kept.")}
             </p>
           ) : (
             <p>
-              Your intervention on <strong>{incidentReference(held)}</strong> stays assigned to you. Sign in again to finish it.
+              {t("Your active interventions stay assigned to you until you sign back in and finish them.")}
             </p>
           )}
         </ConfirmDialog>

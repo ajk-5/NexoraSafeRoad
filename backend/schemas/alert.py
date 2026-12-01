@@ -8,6 +8,10 @@ from . import Schema
 from .station import StationOut
 
 
+class AlertAcceptance(Schema):
+    status: Literal[AlertStatus.ACCEPTED, AlertStatus.EN_ROUTE, AlertStatus.ON_SCENE] = AlertStatus.ACCEPTED
+
+
 class AlertStatusUpdate(Schema):
     # SENT -> ACCEPTED goes through POST /alerts/{id}/accept.
     status: Literal[AlertStatus.EN_ROUTE, AlertStatus.ON_SCENE, AlertStatus.RESOLVED]
@@ -18,6 +22,7 @@ class AlertOut(Schema):
     incident_id: int
     incident_reference: str
     service_type: ServiceType
+    dispatch_reason: str | None
     status: AlertStatus
     severity: Severity
     location: str | None
@@ -32,3 +37,9 @@ class AlertOut(Schema):
     resolved_at: datetime | None
     can_accept: bool
     can_update: bool
+    can_pass: bool
+    offered_to: str | None
+    last_reminded_at: datetime | None
+    reminder_count: int
+    follow_up_due_at: datetime
+    can_remind: bool

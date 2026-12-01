@@ -5,6 +5,9 @@ export function makeIncident(overrides: Partial<Incident> = {}): Incident {
   const id = overrides.id ?? 1;
   return {
     id,
+    canRevise: false,
+    reviewDueAt: null,
+    actions: [],
     reference: `INC-${1000 + id}`,
     cameraId: "cam-01",
     latitude: 48.8566,
@@ -31,6 +34,7 @@ export function makeIncident(overrides: Partial<Incident> = {}): Incident {
     ],
     selectedServices: ["POLICE", "AMBULANCE"],
     selectedStations: {},
+    serviceReasons: {},
     alerts: [],
     ...overrides,
   };
@@ -38,6 +42,9 @@ export function makeIncident(overrides: Partial<Incident> = {}): Incident {
 
 export function makeIncidentAlert(overrides: Partial<IncidentAlert> = {}): IncidentAlert {
   return {
+    lastRemindedAt: null, reminderCount: 0, canRemind: false, offeredTo: null,
+    followUpDueAt: "2026-10-20T10:06:30Z",
+    dispatchReason: null,
     id: 1,
     serviceType: "POLICE",
     status: "SENT",
@@ -52,6 +59,9 @@ export function makeIncidentAlert(overrides: Partial<IncidentAlert> = {}): Incid
 
 export function makeAlert(overrides: Partial<Alert> = {}): Alert {
   return {
+    canPass: true, offeredTo: null, lastRemindedAt: null, reminderCount: 0, canRemind: false,
+    followUpDueAt: "2026-10-20T10:06:30Z",
+    dispatchReason: null,
     id: 1,
     incidentId: 1,
     incidentReference: "INC-1001",
@@ -83,6 +93,7 @@ export function makeOperator(overrides: Partial<Operator> = {}): Operator {
     status: "ACTIVE",
     lastSeenAt: "2026-10-20T10:00:00Z",
     currentIncidentId: null,
+    currentIncidentIds: [],
     ...overrides,
   };
 }

@@ -1,3 +1,4 @@
+import { t } from "../../i18n/messages";
 import { latLngBounds } from "leaflet";
 import { useEffect, useRef } from "react";
 import { MapContainer, Marker, useMap } from "react-leaflet";
@@ -25,8 +26,8 @@ export function IncidentsMap({ incidents, selectedId, onSelect }: Props) {
             key={incident.id}
             position={[incident.latitude, incident.longitude]}
             icon={severityIcon(incident.severity, incident.id === selectedId)}
-            title={`${incident.reference}, ${SEVERITY_LABELS[incident.severity]} severity`}
-            alt={`${incident.reference}, ${SEVERITY_LABELS[incident.severity]} severity`}
+            title={t("{0}, {1} severity", incident.reference, SEVERITY_LABELS[incident.severity])}
+            alt={t("{0}, {1} severity", incident.reference, SEVERITY_LABELS[incident.severity])}
             zIndexOffset={incident.id === selectedId ? 1000 : incident.severity === "HIGH" ? 100 : 0}
             eventHandlers={{ click: () => onSelect(incident.id) }}
           />

@@ -57,12 +57,40 @@ class AlertTest(ApiTestCase):
         self.assertEqual(self.me(self.police)["status"], "BUSY")
         self.assertEqual(self.get(f"/api/incidents/{incident['id']}", self.admin)["status"], "IN_PROGRESS")
 
-    def test_an_operator_handles_one_intervention_at_a_time(self):
-        first = self.send(["POLICE"])
-        second = self.send(["POLICE"])
-        self.post(f"/api/alerts/{self.alert_for(self.police, first['id'])['id']}/accept", self.police)
-        error = self.post(f"/api/alerts/{self.alert_for(self.police, second['id'])['id']}/accept", self.police, expect=409)
+    def test_other_services_handle_one_intervention_at_a_time(self):
+        first, second = self.send(["AMBULANCE"]), self.send(["AMBULANCE"])
+        self.post(f"/api/alerts/{first['alerts'][0]['id']}/accept", self.ambulance)
+        error = self.post(f"/api/alerts/{second['alerts'][0]['id']}/accept", self.ambulance, expect=409)
         self.assertEqual(error["error"], "OPERATOR_NOT_AVAILABLE")
+
+    def test_police_coordinate_two_accidents_with_independent_statuses(self):
+        first, second = self.send(["POLICE"]), self.send(["POLICE"])
+        first_url = f"/api/alerts/{first['alerts'][0]['id']}"
+        second_url = f"/api/alerts/{second['alerts'][0]['id']}"
+        self.post(first_url + "/accept", self.police, {"status": "RESOLVED"}, expect=422)
+        self.post(first_url + "/accept", self.police, {"status": "ON_SCENE"})
+        self.post("/api/operators/pause", self.police)
+        self.post(second_url + "/accept", self.police, expect=409)
+        self.post("/api/operators/resume", self.police)
+        accepted = self.post(second_url + "/accept", self.police, {"status": "EN_ROUTE"})
+        self.assertIsNotNone(accepted["acceptedAt"])
+        self.assertEqual(self.me(self.police)["currentIncidentIds"], [first["id"], second["id"]])
+        self.post(first_url + "/status", self.police, {"status": "RESOLVED"})
+        self.assertEqual(self.get(second_url, self.police)["status"], "EN_ROUTE")
+        self.assertEqual(self.me(self.police)["status"], "BUSY")
+        self.assertEqual(self.me(self.police)["currentIncidentId"], second["id"])
+        self.post(second_url + "/status", self.police, {"status": "RESOLVED"})
+        self.assertEqual(self.me(self.police)["status"], "ACTIVE")
+
+    def test_dispatch_preserves_selected_reasons_on_alert_and_incident(self):
+        path = f"/api/incidents/{self.report()['id']}"
+        reason = "Fire visible behind the second vehicle"
+        body = {"services": ["POMPIERS"], "reasons": {"POMPIERS": reason, "POLICE": "unselected"}}
+        draft = self.post(path + "/draft", self.admin, body)
+        self.assertEqual(draft["serviceReasons"], {"POMPIERS": reason})
+        sent = self.post(path + "/send", self.admin, {"services": ["POMPIERS"]})
+        self.assertEqual(sent["alerts"][0]["dispatchReason"], reason)
+        self.assertEqual(self.alert_for(self.pompiers, sent["id"])["dispatchReason"], reason)
 
     def test_intervention_flow_resolves_the_incident_when_every_service_is_done(self):
         incident = self.send(["POLICE", "AMBULANCE"])

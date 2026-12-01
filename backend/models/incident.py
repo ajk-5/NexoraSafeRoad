@@ -10,6 +10,7 @@ from ..database import Base, UTCDateTime, enum_type, utcnow
 from .enums import IncidentStatus, Severity
 
 if TYPE_CHECKING:
+    from .incident_action import IncidentAction
     from .alert import Alert
     from .operator import Operator
 
@@ -40,6 +41,8 @@ class Incident(Base):
     # The station the admin picked per service, e.g. {"POLICE": "osm:n123"}; a service with
     # none gets its nearest station. Nullable only so existing databases can gain the column.
     selected_stations: Mapped[dict[str, str] | None] = mapped_column(JSON, default=dict)
+    # Dispatcher's reasons, editable in a draft and frozen when alerts are sent.
+    service_reasons: Mapped[dict[str, str] | None] = mapped_column(JSON)
 
     status: Mapped[IncidentStatus] = mapped_column(enum_type(IncidentStatus), index=True)
     # Locked to this admin while status is ASSIGNED or UNDER_REVIEW; afterwards it records who decided.
@@ -50,12 +53,15 @@ class Incident(Base):
     # the services. Sending an alert confirms it too, for clients that skip this step.
     confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     decided_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    review_started_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    review_completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     resolved_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
 
     assigned_admin: Mapped[Operator | None] = relationship()
     alerts: Mapped[list[Alert]] = relationship(back_populates="incident", order_by="Alert.id")
+    actions: Mapped[list[IncidentAction]] = relationship(back_populates="incident", order_by="IncidentAction.id")
 
     @property
     def reference(self) -> str:

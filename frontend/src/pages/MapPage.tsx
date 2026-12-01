@@ -1,3 +1,4 @@
+import { t } from "../i18n/messages";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
@@ -17,9 +18,9 @@ import type { Incident, Severity } from "../types/api";
 type Scope = "open" | "undecided" | "all";
 
 const SCOPES: Record<Scope, { label: string; keep: (i: Incident) => boolean }> = {
-  open: { label: "Open", keep: isOpen },
-  undecided: { label: "To decide", keep: isUndecided },
-  all: { label: "All", keep: () => true },
+  open: { label: t("Open"), keep: isOpen },
+  undecided: { label: t("To decide"), keep: isUndecided },
+  all: { label: t("All"), keep: () => true },
 };
 
 /** All incidents on one map, with a synchronized list that also works without the map. */
@@ -50,7 +51,7 @@ export function MapPage() {
 
   return (
     <div className="page-bleed map-page">
-      <aside className="map-side" aria-label="Incidents on the map">
+      <aside className="map-side" aria-label={t("Incidents on the map")}>
         <div className="map-filters">
           <SegmentedControl
             label="Incidents"
@@ -61,7 +62,7 @@ export function MapPage() {
             onChange={setScope}
             block
           />
-          <div className="severity-toggles" role="group" aria-label="Severity">
+          <div className="severity-toggles" role="group" aria-label={t("Severity")}>
             {SEVERITIES.map((severity) => (
               <button
                 key={severity}
@@ -83,14 +84,14 @@ export function MapPage() {
             incidents.error ? (
               <ErrorState message={incidents.error} onRetry={incidents.reload} />
             ) : (
-              <LoadingState rows={5} height={64} label="Loading incidents" />
+              <LoadingState rows={5} height={64} label={t("Loading incidents")} />
             )
           ) : (
             <>
               {incidents.error && <StaleNotice message={incidents.error} onRetry={incidents.reload} />}
               {shown.length === 0 ? (
-                <EmptyState compact icon="map" title="No incident to show">
-                  Nothing matches these filters.
+                <EmptyState compact icon="map" title={t("No incident to show")}>
+                  {t("Nothing matches these filters.")}
                 </EmptyState>
               ) : (
                 <MapList incidents={shown} selectedId={selectedId} onSelect={select} now={now} />
@@ -111,20 +112,20 @@ export function MapPage() {
           ))}
         </div>
         {selected && (
-          <section className="map-detail card" aria-label={`Selected incident ${selected.reference}`}>
+          <section className="map-detail card" aria-label={t("Selected incident {0}", selected.reference)}>
             <div className="map-detail-head">
               <SeverityBadge severity={selected.severity} />
               <IncidentStatusBadge status={selected.status} />
-              <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Close" onClick={() => setParams({}, { replace: true })}>
+              <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label={t("Close")} onClick={() => setParams({}, { replace: true })}>
                 <Icon name="x" size="sm" />
               </button>
             </div>
             <div className="strong">{incidentTitle(selected)}</div>
             <div className="small muted">
-              <span className="mono">{selected.reference}</span> · {locationLabel(selected)} · {elapsed(selected.detectedAt, now)} ago
+              <span className="mono">{selected.reference}</span> · {locationLabel(selected)} · {elapsed(selected.detectedAt, now)} {t("ago")}
             </div>
             <Link to={workspacePath(operator.role, selected.id)} className="btn btn-primary btn-sm">
-              Open in workspace
+              {t("Open in workspace")}
               <Icon name="chevronRight" size="sm" />
             </Link>
           </section>

@@ -16,6 +16,7 @@ export type IncidentStatus =
 export type AlertStatus = "SENT" | "ACCEPTED" | "EN_ROUTE" | "ON_SCENE" | "RESOLVED";
 /** Statuses a service operator can move an accepted alert to. */
 export type AlertUpdate = Extract<AlertStatus, "EN_ROUTE" | "ON_SCENE" | "RESOLVED">;
+export type AlertAcceptance = Extract<AlertStatus, "ACCEPTED" | "EN_ROUTE" | "ON_SCENE">;
 
 export interface Operator {
   id: number;
@@ -26,6 +27,15 @@ export interface Operator {
   lastSeenAt: string | null;
   /** Incident under review (admin) or current intervention (service operator). */
   currentIncidentId: number | null;
+  currentIncidentIds: number[];
+  /** Sign-in is blocked after too many wrong passwords. */
+  locked?: boolean;
+  /** The time a locked account requested help from a super admin. */
+  unlockRequestedAt?: string | null;
+  /** End of an active time-based lock from an earlier installation. */
+  lockedUntil?: string | null;
+  /** Consecutive wrong passwords since credentials were verified or a super admin unlocked the account. */
+  failedLoginAttempts?: number;
 }
 
 /** A new account, created by the super admin. */
@@ -69,6 +79,12 @@ export interface ServiceStations {
 export type StationChoice = Partial<Record<ServiceType, string>>;
 
 export interface IncidentAlert {
+  lastRemindedAt: string | null;
+  reminderCount: number;
+  followUpDueAt: string;
+  canRemind: boolean;
+  offeredTo: string | null;
+  dispatchReason: string | null;
   id: number;
   serviceType: ServiceType;
   status: AlertStatus;
@@ -81,6 +97,9 @@ export interface IncidentAlert {
 }
 
 export interface Incident {
+  canRevise: boolean;
+  reviewDueAt: string | null;
+  actions: { id: number; actorName: string; message: string; createdAt: string }[];
   id: number;
   reference: string;
   cameraId: string;
@@ -106,12 +125,20 @@ export interface Incident {
   canEdit: boolean;
   suggestedServices: SuggestedService[];
   selectedServices: ServiceType[];
+  serviceReasons: Partial<Record<ServiceType, string>>;
   /** Stations the admin picked so far; a selected service without one gets its nearest. */
   selectedStations: StationChoice;
   alerts: IncidentAlert[];
 }
 
 export interface Alert {
+  canPass: boolean;
+  offeredTo: string | null;
+  lastRemindedAt: string | null;
+  reminderCount: number;
+  followUpDueAt: string;
+  canRemind: boolean;
+  dispatchReason: string | null;
   id: number;
   incidentId: number;
   incidentReference: string;
@@ -147,6 +174,17 @@ export interface Statistics {
   alertsByService: Record<ServiceType, number>;
   averageResponseSeconds: number | null;
   operatorsByStatus: Record<OperatorStatus, number>;
+}
+
+export interface PersonalStatistics {
+  scope: string;
+  handledCount: number;
+  totalHandledCount: number;
+  completedCount: number;
+  contributionPercentage: number;
+  onTimeCount: number;
+  timedCount: number;
+  onTimePercentage: number | null;
 }
 
 // ---- AI training platform (admin "AI Training" page) ----
