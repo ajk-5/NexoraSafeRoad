@@ -2,7 +2,7 @@ import { t } from "../i18n/messages";
 import { Suspense, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useMatches, useSearchParams } from "react-router";
 
-import emblem from "../assets/nexora-emblem.webp";
+import { BrandEmblem, BrandIcon } from "./BrandLogo";
 import { incidentReference } from "../format";
 import { ROLE_LABELS } from "../labels";
 import { homePath, workspacePath } from "../paths";
@@ -106,6 +106,7 @@ function Shell({ operator }: { operator: Operator }) {
           <button type="button" className="btn btn-ghost btn-icon" onClick={() => setDrawerOpen(true)} aria-label={t("Open menu")}>
             <Icon name="menu" />
           </button>
+          <BrandIcon className="mobile-brand-mark" alt="" />
           <span>{title}</span>
         </div>
         <CurrentWorkBanner operator={operator} />
@@ -155,7 +156,7 @@ function Sidebar({ operator }: { operator: Operator }) {
   return (
     <aside className="sidebar" aria-label={t("Main navigation")}>
       <Link to={homePath(operator.role)} className="brand" aria-label={t("SafeRoad, go to the dashboard")}>
-        <img className="brand-mark" src={emblem} alt="" />
+        <BrandEmblem className="brand-mark" alt="" />
         <span className="brand-text">
           <span className="brand-name">SafeRoad</span>
           <span className="brand-area">{area}</span>

@@ -111,7 +111,7 @@
   "The two passwords are different.": "Les deux mots de passe sont différents.",
   "Change password": "Changer le mot de passe",
   "Account locked": "Compte verrouillé",
-  "Contact a super admin to unlock your account": "Contacter un super administrateur pour déverrouiller votre compte",
+  "Contact to unlock your account": "Contacter pour déverrouiller votre compte",
   "Password changes are blocked while your account is locked.": "Le changement de mot de passe est bloqué tant que votre compte est verrouillé.",
   "Current password": "Mot de passe actuel",
   "New password": "Nouveau mot de passe",

@@ -1,6 +1,7 @@
 import { t } from "../i18n/messages";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import { BrandIcon } from "../components/BrandLogo";
 import type { Operator } from "../types/api";
 import { ApiError, api, hasToken, sessionToken, setToken, setUnauthorizedHandler } from "./api";
 
@@ -91,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (restoring) {
     return (
       <div className="splash" role="status">
+        <BrandIcon className="mobile-brand-mark" alt="" />
         <span className="spinner" aria-hidden="true" />
         {t("Restoring your session…")}
       </div>

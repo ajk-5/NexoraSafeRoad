@@ -42,7 +42,7 @@ export function LocationPanel({ incident, role, stations, stationsNote }: Props)
           <span className="small muted mono">{incident.cameraId}</span>
         </span>
       </div>
-      <LocationMap incident={incident} stations={stations} height={180} />
+      <LocationMap incident={incident} stations={stations} />
     </Card>
   );
 }

@@ -45,7 +45,14 @@
 .brand-mark {
   flex-shrink: 0;
   width: auto;
-  height: 34px;
+  height: 36px;
+}
+
+.mobile-brand-mark {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
 }
 
 .brand-text {

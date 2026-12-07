@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { BrandEmblem, BrandIcon, BrandLogo, BrandWordmarkDark } from "../components/BrandLogo";
 import { LanguageSelect } from "../i18n/LanguageSelect";
 import { language, loginHref } from "../i18n/language";
 import { faqs } from "./faqs";
@@ -33,51 +34,10 @@ export function Landing() {
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100 transition-all duration-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
 
-            {/* BRAND LOGO (Exact 1:1 SVG Recreation of Nexora Logo) */}
-            <a href="#" className="flex items-center gap-3 group">
-                <div className="w-10 h-10 flex items-center justify-center transition-transform group-hover:scale-105">
-                    <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-md">
-                        <defs>
-                            {/* Tower Gradients */}
-                            <linearGradient id="towerGradLeft" x1="0%" y1="100%" x2="0%" y2="0%">
-                                <stop offset="0%" stopColor="#0052cc"/>
-                                <stop offset="100%" stopColor="#38bdf8"/>
-                            </linearGradient>
-                            <linearGradient id="towerGradMid" x1="0%" y1="100%" x2="0%" y2="0%">
-                                <stop offset="0%" stopColor="#0066ff"/>
-                                <stop offset="50%" stopColor="#38bdf8"/>
-                                <stop offset="100%" stopColor="#ffffff"/>
-                            </linearGradient>
-                            <linearGradient id="towerGradRight" x1="0%" y1="100%" x2="0%" y2="0%">
-                                <stop offset="0%" stopColor="#0040b3"/>
-                                <stop offset="100%" stopColor="#0099ff"/>
-                            </linearGradient>
-                            {/* Foreground N Gradient */}
-                            <linearGradient id="nForegroundGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stopColor="#ffffff"/>
-                                <stop offset="70%" stopColor="#f0f7ff"/>
-                                <stop offset="100%" stopColor="#cbe3ff"/>
-                            </linearGradient>
-                            <linearGradient id="nFoldShadow" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stopColor="#0088ff"/>
-                                <stop offset="100%" stopColor="#0052cc"/>
-                            </linearGradient>
-                        </defs>
-
-                        {/* 3 BACKGROUND TOWERS WITH SLANTED TOPS */}
-                        <polygon points="28,28 38,23 38,65 28,65" fill="url(#towerGradLeft)"/>
-                        <polygon points="42,15 55,10 55,75 42,75" fill="url(#towerGradMid)"/>
-                        <polygon points="59,23 67,19 67,72 59,72" fill="url(#towerGradRight)"/>
-
-                        {/* FOREGROUND N STRUCTURE */}
-                        <polygon points="22,41 35,34 35,88 22,88" fill="url(#nForegroundGrad)"/>
-                        <polygon points="35,41 70,72 70,88 35,56" fill="url(#nForegroundGrad)"/>
-                        {/* Ribbon Fold Shadow */}
-                        <polygon points="60,63 70,72 70,88" fill="url(#nFoldShadow)" opacity="0.9"/>
-                        <polygon points="70,42 83,42 83,88 70,88" fill="url(#nForegroundGrad)"/>
-                    </svg>
-                </div>
-                <span className="font-heading font-extrabold text-2xl tracking-tight text-slate-900">Nexora</span>
+            {/* BRAND LOGO */}
+            <a href="#" aria-label="Nexora" className="flex items-center gap-3 group">
+                <BrandIcon className="w-10 h-10 rounded-xl shadow-md transition-transform group-hover:scale-105 shrink-0" alt="" fetchPriority="high" />
+                <BrandWordmarkDark className="h-[18px] sm:h-5 w-auto" alt="Nexora" fetchPriority="high" />
             </a>
 
             {/* NAV LINKS */}
@@ -191,19 +151,10 @@ export function Landing() {
                                     <div className="bg-[#0b1426] text-white p-2.5 border-r border-slate-800 select-none">
                                         <div className="preview-navigation">
                                             {/* Logo Header */}
-                                            <div className="flex items-center gap-1.5">
-                                                <div className="w-6 h-6 flex items-center justify-center shrink-0">
-                                                    <svg viewBox="0 0 100 100" className="w-full h-full">
-                                                        <polygon points="28,28 38,23 38,65 28,65" fill="#38bdf8"/>
-                                                        <polygon points="42,15 55,10 55,75 42,75" fill="#ffffff"/>
-                                                        <polygon points="59,23 67,19 67,72 59,72" fill="#0066ff"/>
-                                                        <polygon points="22,41 35,34 35,88 22,88" fill="#ffffff"/>
-                                                        <polygon points="35,41 70,72 70,88 35,56" fill="#ffffff"/>
-                                                        <polygon points="70,42 83,42 83,88 70,88" fill="#ffffff"/>
-                                                    </svg>
-                                                </div>
+                                            <div className="flex items-center gap-2">
+                                                <BrandEmblem className="h-6 w-auto shrink-0" alt="" />
                                                 <div className="leading-tight">
-                                                    <div className="font-bold text-xs text-white">Nexora</div>
+                                                    <div className="font-bold text-xs text-white">SafeRoad</div>
                                                     <div className="text-[9px] text-slate-400">{copy("Operations console", "Console des opérations")}</div>
                                                 </div>
                                             </div>
@@ -682,8 +633,9 @@ export function Landing() {
                                 <div className="text-[10px] bg-nexora-600/30 text-nexora-300 p-2 rounded-lg border border-nexora-500/40">
                                     <i className="fa-solid fa-paper-plane mr-1"></i> {copy("Mission order sent to Team Alpha", "Ordre de mission envoyé à l'équipe Alpha")}
                                 </div>
-                                <div className="h-24 bg-slate-950 rounded-xl flex items-center justify-center text-xs text-slate-500">
-                                    {copy("[ Officer mobile interface ]", "[ Interface Mobile Agent ]")}
+                                <div className="h-24 bg-slate-950 rounded-xl flex flex-col items-center justify-center gap-1.5 text-xs text-slate-400">
+                                    <BrandEmblem className="h-8 w-auto opacity-90" alt="" loading="lazy" />
+                                    <span className="text-[10px] font-medium text-slate-400">{copy("Nexora Field Unit", "Unité Terrain Nexora")}</span>
                                 </div>
                             </div>
                         </div>
@@ -775,19 +727,7 @@ export function Landing() {
     {/* FOOTER */}
     <footer className="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-6">
-            <div className="flex items-center gap-3">
-                <div className="w-8 h-8 flex items-center justify-center">
-                    <svg viewBox="0 0 100 100" className="w-full h-full">
-                        <polygon points="28,28 38,23 38,65 28,65" fill="#38bdf8"/>
-                        <polygon points="42,15 55,10 55,75 42,75" fill="#ffffff"/>
-                        <polygon points="59,23 67,19 67,72 59,72" fill="#0066ff"/>
-                        <polygon points="22,41 35,34 35,88 22,88" fill="#ffffff"/>
-                        <polygon points="35,41 70,72 70,88 35,56" fill="#ffffff"/>
-                        <polygon points="70,42 83,42 83,88 70,88" fill="#ffffff"/>
-                    </svg>
-                </div>
-                <span className="font-heading font-bold text-white text-xl">Nexora</span>
-            </div>
+            <BrandLogo className="h-9 w-auto" alt="Nexora" loading="lazy" />
             <p className="text-xs text-slate-500">
                 {copy("© 2026 Nexora Technologies. All rights reserved. A solution for local authorities and smart communities.", "© 2026 Nexora Technologies. Tous droits réservés. Solution pour collectivités et territoires intelligents.")}
             </p>
@@ -806,9 +746,7 @@ export function Landing() {
             </button>
 
             <div className="mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-nexora-50 text-nexora-600 flex items-center justify-center text-xl mb-3">
-                    <i className="fa-solid fa-calendar-check"></i>
-                </div>
+                <BrandIcon className="w-12 h-12 rounded-2xl shadow-md mb-3" alt="" loading="lazy" />
                 <h3 id="demo-title" className="font-heading font-extrabold text-2xl text-slate-900">{copy("Request a demo", "Demander une démo")}</h3>
                 <p className="text-slate-600 text-sm mt-1">{copy("Discover what Nexora can do for your community.", "Découvrez la puissance de Nexora adaptée à votre commune.")}</p>
             </div>

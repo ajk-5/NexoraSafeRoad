@@ -21,11 +21,11 @@ interface Props {
 }
 
 /** A compact map of one incident. Scroll-wheel zoom is off so the page scrolls normally. */
-export function LocationMap({ incident, stations = [], height = 240 }: Props) {
+export function LocationMap({ incident, stations = [], height }: Props) {
   const center: [number, number] = [incident.latitude, incident.longitude];
   const [tilesFailed, setTilesFailed] = useTileStatus();
   return (
-    <div className="map" style={{ height }}>
+    <div className="map" style={height !== undefined ? { height } : undefined}>
       <MapContainer center={center} zoom={17} scrollWheelZoom={false} style={{ height: "100%" }}>
         <BaseTiles onStatus={setTilesFailed} />
         {stations.map(({ service, station }) => (
@@ -61,6 +61,13 @@ function FitToPoints({ points }: { points: [number, number][] }) {
   const map = useMap();
   const [showStations, setShowStations] = useState(false);
   const key = JSON.stringify(points);
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const container = map.getContainer();
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
   useEffect(() => {
     const [first] = points;
     if (first && !showStations) map.setView(first, 17, { animate: false });

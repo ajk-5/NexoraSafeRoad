@@ -12,8 +12,11 @@ from typing import Any
 import cv2
 import numpy as np
 
-# Prefer the bundled MPEG-4 encoder on Windows; avc1 requires an external DLL.
-CODECS = ("avc1", "mp4v")
+# Each entry is (apiPreference | None, fourcc). On Windows, CAP_MSMF uses the OS-built-in
+# Media Foundation H.264 (avc1) encoder directly so browsers can play clips inline without
+# needing Cisco's external openh264 DLL; mp4v remains a fallback (e.g. Windows N editions).
+WINDOWS_ENCODERS: tuple[tuple[int | None, str], ...] = ((cv2.CAP_MSMF, "H264"), (None, "mp4v"))
+POSIX_ENCODERS: tuple[tuple[int | None, str], ...] = ((None, "avc1"), (None, "mp4v"))
 log = logging.getLogger("saferoad.ai")
 
 
@@ -34,7 +37,7 @@ class ClipRecorder:
         self._pending: list[_Clip] = []
         self._jpeg_params = [cv2.IMWRITE_JPEG_QUALITY, jpeg_quality]
         self._size: tuple[int, int] | None = None
-        self._codec: str | None = None
+        self._encoder: tuple[int | None, str] | None = None
 
     def push(self, image: np.ndarray) -> list[tuple[Path, Any]]:
         """Add a frame. Returns (path, payload) for every clip completed by it."""
@@ -75,17 +78,22 @@ class ClipRecorder:
     def _open_writer(self, path: Path) -> cv2.VideoWriter:
         if self._size is None:
             raise RuntimeError("No frame has been pushed yet")
-        codecs = ("mp4v", "avc1") if sys.platform == "win32" else CODECS
+        defaults = WINDOWS_ENCODERS if sys.platform == "win32" else POSIX_ENCODERS
         # A previously working encoder can fail later; still try the alternatives.
-        candidates = list(dict.fromkeys(([self._codec] if self._codec else []) + list(codecs)))
-        for codec in candidates:
-            writer = cv2.VideoWriter(str(path), cv2.VideoWriter_fourcc(*codec), self.fps, self._size)
+        candidates = list(dict.fromkeys(([self._encoder] if self._encoder else []) + list(defaults)))
+        for api, codec in candidates:
+            fourcc = cv2.VideoWriter_fourcc(*codec)
+            writer = (
+                cv2.VideoWriter(str(path), fourcc, self.fps, self._size)
+                if api is None
+                else cv2.VideoWriter(str(path), api, fourcc, self.fps, self._size)
+            )
             if writer.isOpened():
-                if codec != self._codec:
-                    log.info("Recording clips with %s", codec)
+                if (api, codec) != self._encoder:
+                    log.info("Recording clips with %s", f"{codec} (MSMF)" if api == cv2.CAP_MSMF else codec)
                     if codec == "mp4v":
                         log.warning("MPEG-4 clips may require downloading to play in your browser")
-                self._codec = codec
+                self._encoder = (api, codec)
                 return writer
             writer.release()
         raise RuntimeError(f"Cannot open a video writer for {path}")

@@ -405,7 +405,7 @@
 @container workspace (min-width: 820px) {
   .workspace-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1.1fr);
     align-items: start;
   }
 
@@ -1052,10 +1052,19 @@
 
 .map {
   position: relative;
+  height: 320px;
   overflow: hidden;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface-2);
+}
+
+.workspace .location-card .map {
+  height: clamp(320px, 44vh, 480px);
+}
+
+.confirmed-workspace .location-card .map {
+  height: clamp(380px, 52vh, 560px);
 }
 
 .map .leaflet-container {
@@ -1305,7 +1314,7 @@
   }
 
   .workspace .location-card .map {
-    max-height: 120px;
+    height: 280px;
   }
 
   /* The current status stays in its badge; keep follow-up actions in view. */

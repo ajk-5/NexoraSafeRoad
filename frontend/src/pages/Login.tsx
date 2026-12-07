@@ -2,8 +2,8 @@ import { t } from "../i18n/messages";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 
-import emblem from "../assets/nexora-emblem.webp";
-import logo from "../assets/nexora-logo.webp";
+import { BrandEmblem, BrandLogo } from "../components/BrandLogo";
+
 import { Icon } from "../components/Icon";
 import { Notice } from "../components/ui";
 import { homePath } from "../paths";
@@ -15,12 +15,12 @@ function SignInLayout({ children }: { children: ReactNode }) {
   return (
     <div className="login-page">
       <section className="login-brand" aria-label="Nexora SafeRoad">
-        <img className="login-logo" src={logo} alt="Nexora" />
+        <BrandLogo className="login-logo" alt="Nexora" fetchPriority="high" />
         <div className="login-pitch">
           <h1>SafeRoad</h1>
           <p>{t("AI-assisted road accident detection and response. The AI spots possible accidents; people confirm them and decide who to alert.")}</p>
         </div>
-        <img className="login-emblem" src={emblem} alt="" />
+        <BrandEmblem className="login-emblem" alt="" />
       </section>
       <main className="login-main">{children}</main>
     </div>
@@ -87,7 +87,7 @@ export function Login() {
         </button>
         <Link className="account-help-link" to="/unlock" state={{ username: username.trim() }}>
           <Icon name="lock" size="sm" />
-          {t("Contact a super admin to unlock your account")}
+          {t("Contact to unlock your account")}
         </Link>
       </form>
     </SignInLayout>
