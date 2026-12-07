@@ -85,9 +85,12 @@ export function DecisionPanel({ incident, viewer, selected, onSelect, nearby, ch
   const services = selected.map((s) => SERVICE_LABELS[s]).join(", ");
   const stations = stationIds(selected, chosen);
   const reasons: Incident["serviceReasons"] = {};
+  const displayReasons: Incident["serviceReasons"] = {};
   for (const service of selected) {
-    reasons[service] = edits[service] ?? incident.serviceReasons[service]
-      ?? suggestionText(incident.suggestedServices.find((item) => item.service === service)?.reason ?? "");
+    const reason = edits[service] ?? incident.serviceReasons[service]
+      ?? incident.suggestedServices.find((item) => item.service === service)?.reason ?? "";
+    reasons[service] = reason;
+    displayReasons[service] = edits[service] ?? suggestionText(reason);
   }
   const lockedServices = revising ? incident.alerts.filter((a) => a.status !== "SENT").map((a) => a.serviceType) : [];
   const missingReason = selected.some((service) => !lockedServices.includes(service) && !reasons[service]?.trim());
@@ -153,7 +156,7 @@ export function DecisionPanel({ incident, viewer, selected, onSelect, nearby, ch
             <ServiceSelector
               suggested={incident.suggestedServices}
               selected={selected}
-              reasons={reasons}
+              reasons={displayReasons}
               onReason={(service, value) => setEdits((previous) => ({ ...previous, [service]: value }))}
               onChange={onSelect}
               nearby={nearby}
@@ -230,7 +233,7 @@ export function DecisionPanel({ incident, viewer, selected, onSelect, nearby, ch
                     <li key={service}>
                       <strong>{SERVICE_LABELS[service]}</strong>
                       {station ? ` — ${station.name} (${stationDistance(station)})` : t(" — no station on record")}
-                      <span className="cell-sub">{reasons[service]}</span>
+                      <span className="cell-sub">{displayReasons[service]}</span>
                     </li>
                   );
                 })}

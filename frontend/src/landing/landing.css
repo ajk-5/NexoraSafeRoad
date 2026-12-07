@@ -6,7 +6,6 @@ body {
     font-family: 'Inter Variable', sans-serif;
     background-color: #ffffff;
     color: #0f172a;
-    overflow-x: hidden;
 }
 
 .bg-grid-pattern {
@@ -30,6 +29,29 @@ body {
 
 .hero-bg-gradient {
     background: radial-gradient(circle at 85% 20%, rgba(0, 102, 255, 0.22) 0%, rgba(56, 189, 248, 0.1) 35%, rgba(255, 255, 255, 0) 70%);
+}
+
+/* The laptop preview can occupy a full row or part of the hero. Reflow its
+   dashboard against the screen inside the frame in either layout. */
+.preview-screen { container-type: inline-size; }
+.preview-console,
+.preview-panels { display: grid; grid-template-columns: minmax(0, 1fr); }
+.preview-navigation,
+.preview-links { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.preview-navigation { justify-content: space-between; gap: .5rem; }
+.preview-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr)); }
+.preview-queue { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.preview-queue .justify-between { flex-wrap: wrap; gap: .2rem .4rem; }
+.preview-response { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); }
+
+@container (min-width: 34rem) {
+    .preview-panels { grid-template-columns: 10.5rem minmax(0, 1fr); }
+}
+@container (min-width: 40rem) {
+    .preview-console { grid-template-columns: 7.25rem minmax(0, 1fr); }
+    .preview-navigation,
+    .preview-links { flex-direction: column; align-items: stretch; }
+    .preview-navigation { gap: 1rem; }
 }
 
 [hidden] { display: none !important; }

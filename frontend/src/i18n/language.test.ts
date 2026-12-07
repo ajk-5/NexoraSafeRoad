@@ -17,6 +17,14 @@ it("uses the first supported browser language and preserves names in translated 
     .toContain("Après 3 tentatives");
 });
 
+it("translates generated dispatch reasons and preserves an operator's own words", async () => {
+  vi.spyOn(navigator, "languages", "get").mockReturnValue(["fr-FR"]);
+  const { suggestionText } = await import("./serverText");
+  expect(suggestionText("Secure the scene and manage traffic")).toBe("Sécuriser les lieux et réguler la circulation");
+  expect(suggestionText("Remove 3 damaged vehicles")).toBe("Enlever les 3 véhicules endommagés");
+  expect(suggestionText("Map")).toBe("Map");
+});
+
 it("keeps the active settings URL and uses the saved choice on the next visit", async () => {
   vi.spyOn(navigator, "languages", "get").mockReturnValue(["fr-FR"]);
   const reload = vi.fn();

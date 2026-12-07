@@ -1,4 +1,5 @@
 import { t } from "../../i18n/messages";
+import { suggestionText } from "../../i18n/serverText";
 import { useState } from "react";
 
 import { formatTime, incidentReference, stationDistance } from "../../format";
@@ -112,7 +113,7 @@ export function InterventionPanel({ alert, operator, incidentId, onChanged }: Pr
           </div>
         )}
 
-        {alert.dispatchReason && <p className="dispatch-note"><strong>{t("Dispatch reason")}</strong>{alert.dispatchReason}</p>}
+        {alert.dispatchReason && <p className="dispatch-note"><strong>{t("Dispatch reason")}</strong>{suggestionText(alert.dispatchReason)}</p>}
         {alert.canAccept && (
           <div className="decision-actions">
             <fieldset className="response-options" disabled={busy || blocked !== null}>

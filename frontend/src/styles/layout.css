@@ -655,6 +655,20 @@
   font-size: var(--text-xs);
 }
 
+@media (min-width: 768px) {
+  .sidebar-controls .availability {
+    width: 100%;
+  }
+
+  .sidebar-controls .availability > .btn {
+    max-width: 100%;
+    padding: var(--space-1);
+    gap: 2px;
+    flex-direction: column;
+    white-space: normal;
+  }
+}
+
 .sidebar-controls .account-button {
   padding: 2px;
 }

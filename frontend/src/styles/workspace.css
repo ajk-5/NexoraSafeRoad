@@ -29,6 +29,7 @@
 .queue {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0;
   background: var(--surface);
   border-right: 1px solid var(--border);
@@ -36,6 +37,7 @@
 
 .queue-header {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-4);
   border-bottom: 1px solid var(--border);
@@ -55,16 +57,23 @@
 
 .queue-order {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
+.queue .segmented.block {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+}
+
 .queue .segmented.block button {
-  flex: 1 1 0;
   min-width: 0;
   gap: 4px;
-  padding: 0 6px;
+  padding: 3px 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .queue-order .segmented button {
@@ -172,9 +181,8 @@
 }
 
 .queue-card-location span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .queue-card-handler {
@@ -1235,6 +1243,7 @@
 
 .alert-progress > li {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding: var(--space-2);
   border: 1px solid var(--border);
@@ -1249,10 +1258,7 @@
 .progress-station,
 .progress-reason {
   display: block;
-  overflow: hidden;
   font-size: var(--text-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .progress-handler,
@@ -1327,9 +1333,7 @@
   color: var(--text-3);
   font-size: 10px;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .steps li.done {

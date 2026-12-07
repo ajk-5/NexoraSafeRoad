@@ -105,7 +105,7 @@ export function Landing() {
         </div>
 
         {/* MOBILE MENU CONTAINER */}
-        <div id="mobileMenu" hidden={!menuOpen} className="lg:hidden bg-white border-b border-slate-100 px-4 pt-2 pb-6 space-y-3">
+        <div id="mobileMenu" hidden={!menuOpen} className="lg:hidden max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain bg-white border-b border-slate-100 px-4 pt-2 pb-6 space-y-3">
             <a href="#solution" onClick={() => setMenuOpen(!menuOpen)} className="block py-2 text-base font-semibold text-nexora-600">Solution</a>
             <a href="#avantages" onClick={() => setMenuOpen(!menuOpen)} className="block py-2 text-base font-medium text-slate-600">{copy("Benefits", "Avantages")}</a>
             <a href="#faq" onClick={() => setMenuOpen(!menuOpen)} className="block py-2 text-base font-medium text-slate-600">FAQ</a>
@@ -145,7 +145,7 @@ export function Landing() {
                         </p>
 
                         {/* Primary CTA Button */}
-                        <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                        <div className="pt-2 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-4">
                             <button onClick={openDemo} className="px-8 py-4 rounded-full bg-nexora-600 hover:bg-nexora-700 text-white text-base font-bold transition-all shadow-lg shadow-nexora-600/30 hover:shadow-nexora-600/50 flex items-center justify-center gap-3 transform hover:-translate-y-0.5">
                                 <span>{copy("Request a demo", "Demander une démo")}</span>
                                 <i className="fa-solid fa-arrow-right text-sm"></i>
@@ -165,33 +165,33 @@ export function Landing() {
                     {/* RIGHT COLUMN: INTERACTIVE LAPTOP DASHBOARD MOCKUP */}
                     <div className="lg:col-span-7 relative">
                         {/* Ambient Glow */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-nexora-500 to-cyan-400 rounded-3xl blur-2xl opacity-20 animate-pulse-glow pointer-events-none"></div>
+                        <div className="absolute inset-0 bg-gradient-to-r from-nexora-500 to-cyan-400 rounded-3xl blur-2xl opacity-20 animate-pulse-glow pointer-events-none"></div>
 
                         {/* LAPTOP FRAME */}
                         <div className="relative mx-auto max-w-[780px] bg-slate-900 rounded-t-2xl p-2 sm:p-2.5 shadow-2xl border border-slate-700">
 
                             {/* Screen Bezel & Web Camera */}
-                            <div className="relative bg-slate-950 rounded-xl overflow-hidden border border-slate-800 shadow-inner">
-                                <div className="w-full bg-slate-900 h-6 flex items-center px-4 justify-between border-b border-slate-800/80">
-                                    <div className="flex items-center gap-1.5">
+                            <div className="preview-screen relative bg-slate-950 rounded-xl overflow-hidden border border-slate-800 shadow-inner">
+                                <div className="w-full bg-slate-900 min-h-6 flex items-center gap-2 px-2 py-1 justify-between border-b border-slate-800/80">
+                                    <div className="flex shrink-0 items-center gap-1.5">
                                         <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80"></div>
                                         <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80"></div>
                                         <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></div>
                                     </div>
-                                    <div className="flex items-center gap-2 text-[10px] text-slate-400 font-mono">
-                                        <i className="fa-solid fa-lock text-emerald-400"></i> nexora.collectivites.fr/operations-console
+                                    <div className="flex min-w-0 items-center gap-1 text-[10px] text-slate-400 font-mono">
+                                        <i className="fa-solid fa-lock text-emerald-400"></i><span>nexora.collectivites.fr/<wbr />operations-console</span>
                                     </div>
                                     <div className="w-3"></div>
                                 </div>
 
                                 {/* DASHBOARD APP UI (SafeRoad / Nexora Operations Console) */}
-                                <div className="grid grid-cols-12 min-h-[440px] sm:min-h-[500px] bg-slate-100 text-slate-800 font-sans text-[11px]">
+                                <div className="preview-console bg-slate-100 text-slate-800 font-sans text-[11px]">
 
                                     {/* 1. LEFT NAVIGATION SIDEBAR (Dark Navy) */}
-                                    <div className="col-span-2 bg-[#0b1426] text-white p-2.5 border-r border-slate-800 flex flex-col justify-between select-none">
-                                        <div className="space-y-4">
+                                    <div className="bg-[#0b1426] text-white p-2.5 border-r border-slate-800 select-none">
+                                        <div className="preview-navigation">
                                             {/* Logo Header */}
-                                            <div className="flex items-center gap-2 pb-3 border-b border-slate-800">
+                                            <div className="flex items-center gap-1.5">
                                                 <div className="w-6 h-6 flex items-center justify-center shrink-0">
                                                     <svg viewBox="0 0 100 100" className="w-full h-full">
                                                         <polygon points="28,28 38,23 38,65 28,65" fill="#38bdf8"/>
@@ -202,42 +202,42 @@ export function Landing() {
                                                         <polygon points="70,42 83,42 83,88 70,88" fill="#ffffff"/>
                                                     </svg>
                                                 </div>
-                                                <div className="hidden sm:block leading-tight">
+                                                <div className="leading-tight">
                                                     <div className="font-bold text-xs text-white">Nexora</div>
                                                     <div className="text-[9px] text-slate-400">{copy("Operations console", "Console des opérations")}</div>
                                                 </div>
                                             </div>
 
                                             {/* Nav List */}
-                                            <nav className="space-y-1">
+                                            <nav className="preview-links">
                                                 <a href="#" className="flex items-center gap-2 px-2 py-1.5 rounded-md bg-blue-600 text-white font-medium">
                                                     <i className="fa-solid fa-table-cells-large text-xs"></i>
-                                                    <span className="hidden sm:inline">{copy("Dashboard", "Tableau de bord")}</span>
+                                                    <span>{copy("Dashboard", "Tableau de bord")}</span>
                                                 </a>
                                                 <a href="#" className="flex items-center gap-2 px-2 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50">
                                                     <i className="fa-solid fa-bell text-xs"></i>
-                                                    <span className="hidden sm:inline">{copy("Incidents", "Incidents")}</span>
+                                                    <span>{copy("Incidents", "Incidents")}</span>
                                                 </a>
                                                 <a href="#" className="flex items-center gap-2 px-2 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50">
                                                     <i className="fa-solid fa-map-location-dot text-xs"></i>
-                                                    <span className="hidden sm:inline">{copy("Map", "Carte")}</span>
+                                                    <span>{copy("Map", "Carte")}</span>
                                                 </a>
                                                 <a href="#" className="flex items-center gap-2 px-2 py-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800/50">
                                                     <i className="fa-solid fa-clock-rotate-left text-xs"></i>
-                                                    <span className="hidden sm:inline">{copy("History", "Historique")}</span>
+                                                    <span>{copy("History", "Historique")}</span>
                                                 </a>
                                             </nav>
                                         </div>
                                     </div>
 
                                     {/* MAIN CONSOLE AREA */}
-                                    <div className="col-span-10 flex flex-col bg-slate-50">
+                                    <div className="min-w-0 flex flex-col bg-slate-50">
 
                                         {/* Top Header Bar */}
-                                        <div className="h-10 bg-white border-b border-slate-200 px-3 flex items-center justify-between">
+                                        <div className="min-h-10 bg-white border-b border-slate-200 px-3 py-2 flex flex-wrap gap-2 items-center justify-between">
                                             <span className="font-bold text-slate-800 text-xs">{copy("Dashboard", "Tableau de bord")}</span>
 
-                                            <div className="flex items-center gap-3 text-[10px]">
+                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px]">
                                                 <span className="flex items-center gap-1 font-semibold text-emerald-600"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> {copy("Live", "En direct")}</span>
                                                 <span className="flex items-center gap-1 font-semibold text-slate-600"><span className="w-1.5 h-1.5 rounded-full bg-slate-400"></span> {copy("Busy", "Occupé")}</span>
                                                 <span className="flex items-center gap-1 font-semibold text-slate-500"><i className="fa-solid fa-pause text-[9px]"></i> {copy("Pause", "Pause")}</span>
@@ -253,11 +253,11 @@ export function Landing() {
                                             </div>
                                         </div>
 
-                                        {/* Dashboard Sub-grid: Incidents Column (Left 3.5) + Main Workspace (Right 8.5) */}
-                                        <div className="grid grid-cols-12 flex-1 p-2.5 gap-2.5 overflow-hidden">
+                                        {/* Incident queue and review workspace */}
+                                        <div className="preview-panels flex-1 p-2.5 gap-2.5">
 
                                             {/* LEFT SUB-PANEL: Incident Queue */}
-                                            <div className="col-span-4 bg-white rounded-lg border border-slate-200 p-2 flex flex-col gap-2">
+                                            <div className="min-w-0 bg-white rounded-lg border border-slate-200 p-2 flex flex-col gap-2">
                                                 {/* Queue Header & Filters */}
                                                 <div className="flex items-center justify-between pb-1">
                                                     <span className="font-bold text-slate-800 text-[11px]">{copy("Incident queue", "File d’attente des incidents")}</span>
@@ -265,7 +265,7 @@ export function Landing() {
                                                 </div>
 
                                                 {/* Filter Pill Tabs */}
-                                                <div className="flex items-center gap-1 text-[9px] bg-slate-100 p-0.5 rounded-md">
+                                                <div className="preview-filters grid gap-1 text-[9px] bg-slate-100 p-0.5 rounded-md">
                                                     <button className="px-2 py-0.5 rounded bg-white font-bold text-slate-800 shadow-sm">{copy("All 3", "Tous 3")}</button>
                                                     <button className="px-2 py-0.5 rounded text-slate-500 font-medium">{copy("Waiting 0", "En attente 0")}</button>
                                                     <button className="px-2 py-0.5 rounded text-slate-500 font-medium">{copy("Mine 3", "Mes dossiers 3")}</button>
@@ -273,7 +273,7 @@ export function Landing() {
                                                 </div>
 
                                                 {/* Sort Dropdowns */}
-                                                <div className="flex items-center justify-between text-[9px] text-slate-500 pt-1">
+                                                <div className="flex flex-wrap gap-1 items-center justify-between text-[9px] text-slate-500 pt-1">
                                                     <span>{copy("Order", "Ordre")}</span>
                                                     <div className="flex items-center gap-1">
                                                         <span className="px-1.5 py-0.5 border border-slate-200 rounded font-semibold text-slate-700">{copy("Priority", "Priorité")}</span>
@@ -282,7 +282,7 @@ export function Landing() {
                                                 </div>
 
                                                 {/* Incident Cards List */}
-                                                <div className="space-y-1.5 overflow-y-auto text-[10px]">
+                                                <div className="preview-queue grid gap-1.5 text-[10px]">
                                                     {/* CARD 1 (Active Selected) */}
                                                     <div className="p-2 rounded-lg border-2 border-blue-500 bg-blue-50/40 space-y-1 relative shadow-sm">
                                                         <div className="flex items-center justify-between">
@@ -330,7 +330,7 @@ export function Landing() {
                                             </div>
 
                                             {/* RIGHT MAIN WORKSPACE */}
-                                            <div className="col-span-8 flex flex-col gap-2.5 overflow-y-auto">
+                                            <div className="min-w-0 flex flex-col gap-2.5">
 
                                                 {/* Incident Main Title Header */}
                                                 <div className="bg-white p-2.5 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-2">
@@ -340,7 +340,7 @@ export function Landing() {
                                                             <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 font-medium text-[9px]">{copy("Being reviewed", "En cours de vérification")}</span>
                                                         </div>
                                                         <h2 className="font-extrabold text-sm text-slate-900">{copy("Possible road accident", "Suspicion d’accident de la route")}</h2>
-                                                        <div className="flex items-center gap-3 text-[9px] text-slate-500 font-mono">
+                                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500 font-mono">
                                                             <span>INCIDENT <strong className="text-slate-700">INC-1009</strong></span>
                                                             <span>{copy("LOCATION", "LIEU")} <strong className="text-slate-700">48.8566, 2.3522</strong></span>
                                                             <span>{copy("DETECTED", "DÉTECTION")} <strong className="text-slate-700">{copy("11:43 AM - 43s ago", "11 h 43 - il y a 43 s")}</strong></span>
@@ -349,22 +349,22 @@ export function Landing() {
                                                     </div>
                                                 </div>
 
-                                                {/* Top Row: Video Player + Decision Box */}
-                                                <div className="grid grid-cols-12 gap-2.5">
+                                                {/* Video, decision and location */}
+                                                <div className="grid gap-2.5">
 
-                                                    {/* Video Evidence Player (Left 8) */}
-                                                    <div className="col-span-8 bg-white rounded-lg border border-slate-200 p-2 space-y-1.5 flex flex-col">
+                                                    {/* Video evidence */}
+                                                    <div className="bg-white rounded-lg border border-slate-200 p-2 space-y-1.5">
                                                         <div className="flex items-center justify-between text-[10px] text-slate-600 font-semibold">
                                                             <span><i className="fa-solid fa-video text-blue-600 mr-1"></i> {copy("Video evidence", "Preuve vidéo")}</span>
                                                         </div>
 
                                                         {/* Simulated Video Display Frame */}
-                                                        <div className="relative bg-slate-950 rounded-md overflow-hidden aspect-video flex items-center justify-center border border-slate-800 group">
+                                                        <div className="relative w-full bg-slate-800 rounded-md aspect-video max-h-40 border border-slate-800">
                                                             {/* Background Mockup Image Overlay */}
-                                                            <span className="flex h-full w-full items-center justify-center bg-slate-800 text-xs text-slate-400">{copy("Cam-01 road stream", "Cam-01 · vue de la route")}</span>
+                                                            <span className="absolute left-2 top-1 text-xs text-slate-400">{copy("Cam-01 road stream", "Cam-01 · vue de la route")}</span>
 
                                                             {/* Live Bounding Box overlay simulation */}
-                                                            <div className="absolute inset-x-12 inset-y-8 border-2 border-dashed border-amber-400 rounded-md pointer-events-none flex items-start p-1">
+                                                            <div className="absolute inset-x-[15%] top-1/4 bottom-1/4 border-2 border-dashed border-amber-400 rounded-md pointer-events-none flex items-start p-1">
                                                                 <span className="bg-amber-400 text-slate-900 text-[8px] font-bold px-1 rounded">{copy("Vehicle Collision 89%", "Collision de véhicules 89 %")}</span>
                                                             </div>
 
@@ -388,8 +388,8 @@ export function Landing() {
                                                         <div className="text-[8px] text-slate-400 font-mono">{copy("Camera cam-01 • recorded around the detection at 11:43 AM • 0:20 long", "Caméra cam-01 • enregistrement autour de la détection à 11 h 43 • durée 0:20")}</div>
                                                     </div>
 
-                                                    {/* Decision & Map Right Column (Col 4) */}
-                                                    <div className="col-span-4 flex flex-col gap-2.5">
+                                                    {/* Decision and map */}
+                                                    <div className="preview-response grid gap-2.5">
 
                                                         {/* Your Decision Card */}
                                                         <div className="bg-white rounded-lg border border-slate-200 p-2.5 space-y-2">
@@ -398,7 +398,7 @@ export function Landing() {
                                                             </div>
 
                                                             {/* Step indicators */}
-                                                            <div className="flex items-center justify-between text-[8px] text-slate-400 border-b border-slate-100 pb-1.5 font-medium">
+                                                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[8px] text-slate-400 border-b border-slate-100 pb-1.5 font-medium">
                                                                 <span className="text-blue-600 font-bold border-b-2 border-blue-600 pb-0.5">{copy("1. Verify clip", "1. Vérifier la vidéo")}</span>
                                                                 <span>{copy("2. Choose services", "2. Choisir les services")}</span>
                                                                 <span>{copy("3. Send alert", "3. Envoyer l’alerte")}</span>
@@ -425,7 +425,7 @@ export function Landing() {
 
                                                             {/* Mini Map view */}
                                                             <div className="relative bg-slate-200 rounded-md overflow-hidden flex-1 min-h-[90px] border border-slate-300">
-                                                                <svg className="w-full h-full object-cover" viewBox="0 0 300 150">
+                                                                <svg className="absolute inset-0 w-full h-full" viewBox="0 0 300 150" preserveAspectRatio="xMidYMid slice">
                                                                     <rect width="300" height="150" fill="#e2e8f0"/>
                                                                     <path d="M 0 50 Q 150 90 300 30" stroke="#94a3b8" strokeWidth="8" fill="none"/>
                                                                     <path d="M 120 0 V 150 M 210 0 V 150" stroke="#cbd5e1" strokeWidth="4"/>
@@ -486,8 +486,8 @@ export function Landing() {
                                                         <strong>{copy("OPERATOR VERIFICATION:", "VÉRIFICATION PAR L’OPÉRATEUR :")}</strong> {copy("Not verified yet — this is only the AI's suspicion.", "En attente de vérification. Il s’agit d’une suspicion de l’IA.")}
                                                     </div>
 
-                                                    <div className="flex items-center justify-between text-[9px] pt-1 border-t border-slate-100">
-                                                        <div className="flex items-center gap-2">
+                                                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-[9px] pt-1 border-t border-slate-100">
+                                                        <div className="flex flex-wrap items-center gap-2">
                                                             <span className="text-slate-500 font-semibold text-[8px]">{copy("AI RECOMMENDS:", "RECOMMANDATION DE L’IA :")}</span>
                                                             <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">Police</span>
                                                             <span className="px-2 py-0.5 rounded bg-slate-100 font-semibold text-slate-700">Ambulance</span>
@@ -800,7 +800,7 @@ export function Landing() {
 
     {/* MODAL DEMANDER UNE DEMO */}
     <dialog ref={dialog} aria-labelledby="demo-title" className="m-auto w-[min(32rem,94vw)] rounded-3xl bg-transparent p-0 backdrop:bg-slate-900/80 backdrop:backdrop-blur-sm">
-        <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
+        <div className="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-8 shadow-2xl border border-slate-100 relative">
             <button aria-label={copy("Close", "Fermer")} onClick={() => dialog.current?.close()} className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 focus:outline-none">
                 <i className="fa-solid fa-xmark text-xl"></i>
             </button>
@@ -824,18 +824,18 @@ export function Landing() {
                     <input id="demo-email" type="email" required placeholder="j.dupont@ville-exemple.fr" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-nexora-600 focus:ring-2 focus:ring-nexora-600/20 text-sm outline-none transition" />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-4">
                     <div>
                         <label htmlFor="demo-city" className="block text-xs font-bold uppercase text-slate-700 mb-1">{copy("Local authority / City", "Collectivité / Ville")}</label>
                         <input id="demo-city" type="text" required placeholder="Mairie de Paris" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-nexora-600 focus:ring-2 focus:ring-nexora-600/20 text-sm outline-none transition" />
                     </div>
                     <div>
                         <label htmlFor="demo-role" className="block text-xs font-bold uppercase text-slate-700 mb-1">{copy("Your role", "Votre Rôle")}</label>
-                        <select id="demo-role" className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-nexora-600 focus:ring-2 focus:ring-nexora-600/20 text-sm outline-none transition bg-white">
+                        <select id="demo-role" className="w-full px-2 sm:px-4 py-3 rounded-xl border border-slate-200 focus:border-nexora-600 focus:ring-2 focus:ring-nexora-600/20 text-sm outline-none transition bg-white">
                             <option>{copy("Mayor / Elected official", "Maire / Elu")}</option>
-                            <option>{copy("Director of Security / City Manager", "Directeur Sécurité / DGS")}</option>
+                            <option>{copy("Security director / City manager", "Directeur Sécurité / DGS")}</option>
                             <option>{copy("IT Manager", "Responsable DSI / IT")}</option>
-                            <option>{copy("Monitoring Center / Municipal Police Chief", "Chef CSU / Police Municipale")}</option>
+                            <option>{copy("Monitoring or city police chief", "Chef CSU / Police Municipale")}</option>
                             <option>{copy("Other", "Autre")}</option>
                         </select>
                     </div>

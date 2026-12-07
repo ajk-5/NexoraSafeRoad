@@ -1,4 +1,5 @@
 import { t } from "../i18n/messages";
+import { suggestionText } from "../i18n/serverText";
 import { formatTime, stationDistance } from "../format";
 import { ALERT_FLOW, ALERT_STATUS_LABELS, SERVICE_SHORT_LABELS } from "../labels";
 import type { IncidentAlert } from "../types/api";
@@ -12,6 +13,7 @@ export function AlertProgress({ alerts, onChanged }: { alerts: IncidentAlert[]; 
     <ul className="alert-progress">
       {alerts.map((alert) => {
         const reached = ALERT_FLOW.indexOf(alert.status);
+        const reason = alert.dispatchReason && suggestionText(alert.dispatchReason);
         return (
           <li key={alert.id}>
             <div className="progress-head">
@@ -27,7 +29,7 @@ export function AlertProgress({ alerts, onChanged }: { alerts: IncidentAlert[]; 
                   {alert.station.name} · {stationDistance(alert.station)}
                 </span>
               )}
-              {alert.dispatchReason && <span className="progress-reason assessment-chip" title={alert.dispatchReason}>{alert.dispatchReason}</span>}
+              {reason && <span className="progress-reason assessment-chip">{reason}</span>}
             </div>
             <ol className="steps" aria-label={`${SERVICE_SHORT_LABELS[alert.serviceType]}: ${ALERT_STATUS_LABELS[alert.status]}`}>
               {ALERT_FLOW.map((step, index) => (
