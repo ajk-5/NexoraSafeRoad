@@ -14,7 +14,8 @@ from ..errors import Conflict, NotFound
 from .. import config
 from ..models import ALERT_FLOW, Alert, AlertStatus, Incident, IncidentStatus, Operator, OperatorStatus, Role
 from .assignment_service import available_status, set_status
-from .incident_service import record_action
+from .incident_service import _set_station, record_action
+from . import station_service
 
 _LOAD = (selectinload(Alert.incident), selectinload(Alert.assigned_operator), selectinload(Alert.offered_to_operator))
 
@@ -63,9 +64,90 @@ def follow_up_due_at(alert: Alert) -> datetime:
 
 
 def can_remind(alert: Alert, viewer: Operator, now: datetime) -> bool:
-    return viewer.is_admin and alert.incident.assigned_admin_id == viewer.id and alert.cancelled_at is None and (
-        alert.status == AlertStatus.SENT and follow_up_due_at(alert) <= now
+    return can_reassign(alert, viewer) and follow_up_due_at(alert) <= now
+
+
+def can_reassign(alert: Alert, viewer: Operator) -> bool:
+    return (
+        viewer.is_admin
+        and alert.incident.assigned_admin_id == viewer.id
+        and alert.cancelled_at is None
+        and alert.status == AlertStatus.SENT
     )
+
+
+def reassign(
+    db: Session,
+    alert_id: int,
+    operator: Operator,
+    now: datetime,
+    station_id: str | None = None,
+) -> Alert:
+    """Reroute an unanswered service alert to another available operator and/or backup station."""
+    alert = _lock_intervention(db, operator, alert_id)
+    if not can_reassign(alert, operator):
+        raise Conflict("REASSIGN_UNAVAILABLE", "Only pending service alerts on your incident can be sent to another unit.")
+    incident = alert.incident
+
+    # 1. Pick the target station (explicit pick, or automatically advance to the next nearest one).
+    nearby = station_service.nearest(alert.service_type, incident.latitude, incident.longitude, limit=10)
+    new_station: station_service.Station | None = None
+    if station_id is not None:
+        new_station = station_service.get(station_id, alert.service_type)
+    elif len(nearby) >= 2:
+        ids = [s.id for s in nearby]
+        next_index = (ids.index(alert.station_id) + 1) % len(nearby) if alert.station_id in ids else 0
+        new_station = nearby[next_index]
+    elif nearby:
+        new_station = nearby[0]
+
+    if new_station is not None:
+        _set_station(alert, new_station)
+        selected_stations = dict(incident.selected_stations or {})
+        selected_stations[alert.service_type.value] = new_station.id
+        incident.selected_stations = selected_stations
+
+    # 2. Route to the next available online operator of this service (or reopen to the whole service queue).
+    role = Role(alert.service_type.value)
+    eligible = [OperatorStatus.ACTIVE, OperatorStatus.BUSY] if role == Role.POLICE else [OperatorStatus.ACTIVE]
+    online = list(
+        db.scalars(
+            select(Operator)
+            .where(
+                Operator.role == role,
+                Operator.status.in_(eligible),
+                Operator.token_hash.is_not(None),
+                Operator.last_seen_at >= now - timedelta(seconds=config.OFFLINE_TIMEOUT),
+            )
+            .order_by(Operator.status != OperatorStatus.ACTIVE, Operator.last_assigned_at.asc().nulls_first(), Operator.id)
+            .with_for_update(skip_locked=True)
+        ).all()
+    )
+    passed = list(alert.passed_operator_ids or [])
+    if alert.offered_to_operator_id is not None:
+        passed = list(dict.fromkeys([*passed, alert.offered_to_operator_id]))
+    elif len(online) >= 2 and not passed:
+        # The longest-idle operator did not respond to the initial broadcast; offer directly to the next unit.
+        passed = [online[0].id]
+
+    recipient = next((op for op in online if op.id not in passed), None)
+    if recipient is None:
+        passed = []
+    alert.passed_operator_ids = passed
+    alert.offered_to_operator = recipient
+
+    # 3. Trigger a fresh live/sound/desktop notification and reset the follow-up timer.
+    alert.last_reminded_at = now
+    alert.reminder_count = (alert.reminder_count or 0) + 1
+
+    parts: list[str] = []
+    if new_station is not None:
+        parts.append(new_station.name)
+    if recipient is not None:
+        parts.append(recipient.display_name)
+    target = " · ".join(parts) if parts else "the next available unit"
+    record_action(incident, operator, f"Reassigned {alert.service_type.value} alert to {target}.", now)
+    return alert
 
 
 def remind(db: Session, alert_id: int, operator: Operator, now: datetime) -> Alert:

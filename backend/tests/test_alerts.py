@@ -114,6 +114,36 @@ class AlertTest(ApiTestCase):
         self.assertEqual(incident["status"], "RESOLVED")
         self.assertIsNotNone(incident["resolvedAt"])
 
+    def test_alerted_services_receive_incident_video_url(self):
+        from backend.tests.base import AI_HEADERS
+
+        depannage = self.login("depannage1", Role.DEPANNAGE)
+        incident = self.report()
+        clip = b"\x00\x00\x00\x18ftypmp42avc1-test-clip"
+        uploaded = self.client.put(
+            f"/api/incidents/{incident['id']}/video",
+            content=clip,
+            headers={**AI_HEADERS, "Content-Type": "video/mp4"},
+        )
+        self.assertEqual(uploaded.status_code, 200, uploaded.text)
+        expected_url = f"/media/{incident['reference']}.mp4"
+
+        self.post(
+            f"/api/incidents/{incident['id']}/send",
+            self.admin,
+            {"services": ["POLICE", "DEPANNAGE", "AMBULANCE"]},
+        )
+
+        for service_headers in (self.police, depannage, self.ambulance):
+            alert = self.alert_for(service_headers, incident["id"])
+            self.assertEqual(alert["videoUrl"], expected_url)
+            self.assertEqual(alert["cameraId"], incident["cameraId"])
+            detail = self.get(f"/api/incidents/{incident['id']}", service_headers)
+            self.assertEqual(detail["videoUrl"], expected_url)
+
+        self.assertEqual((self.media_dir / f"{incident['reference']}.mp4").read_bytes(), clip)
+        self.assertEqual(self.get("/api/alerts", self.pompiers), [])
+
     def test_accepting_goes_through_the_accept_endpoint(self):
         incident = self.send(["POLICE"])
         alert = self.alert_for(self.police, incident["id"])

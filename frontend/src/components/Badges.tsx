@@ -84,7 +84,7 @@ export function OperatorStatusBadge({ status }: { status: OperatorStatus }) {
   return (
     <span className={`op-status op-${status.toLowerCase()}`} title={OPERATOR_STATUS_HELP[status]}>
       <span className="dot" aria-hidden="true" />
-      {OPERATOR_STATUS_LABELS[status]}
+      <span className="op-status-label">{OPERATOR_STATUS_LABELS[status]}</span>
     </span>
   );
 }

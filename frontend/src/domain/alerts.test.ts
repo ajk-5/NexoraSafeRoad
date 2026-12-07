@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { makeAlert } from "../test/fixtures";
-import { matchesAlertFilter, parseAlertFilter, sortAlerts } from "./alerts";
+import { isOpenAlert, matchesAlertFilter, parseAlertFilter, sortAlerts } from "./alerts";
 
 const me = { displayName: "Police 1" };
 
@@ -26,5 +26,10 @@ describe("service operator queue", () => {
     expect(parseAlertFilter("mine")).toBe("mine");
     expect(parseAlertFilter("bogus")).toBeNull();
     expect(parseAlertFilter(null)).toBeNull();
+  });
+
+  it("excludes resolved alerts from the live dashboard queue", () => {
+    const resolved = makeAlert({ id: 5, status: "RESOLVED", canAccept: false, canUpdate: false, assignedOperator: "Police 1" });
+    expect([running, newHigh, resolved].filter(isOpenAlert).map((a) => a.id)).toEqual([1, 3]);
   });
 });

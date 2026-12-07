@@ -14,6 +14,10 @@ export function isUndecided(incident: Pick<Incident, "status">): boolean {
   return UNDECIDED_STATUSES.includes(incident.status);
 }
 
+export function needsServiceFollowUp(incident: Pick<Incident, "alerts">): boolean {
+  return incident.alerts.some((alert) => alert.canRemind);
+}
+
 /** An admin (not the AI) said this is a real accident: confirmed, or services were alerted. */
 export function isConfirmed(incident: Pick<Incident, "confirmedAt" | "status">): boolean {
   return incident.confirmedAt !== null || ["ALERT_SENT", "IN_PROGRESS", "RESOLVED"].includes(incident.status);

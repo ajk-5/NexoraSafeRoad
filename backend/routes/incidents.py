@@ -69,6 +69,7 @@ def incident_out(incident: Incident, viewer: Operator | None = None) -> Incident
                 reminder_count=a.reminder_count or 0,
                 follow_up_due_at=alert_service.follow_up_due_at(a),
                 can_remind=viewer is not None and alert_service.can_remind(a, viewer, utcnow()),
+                can_reassign=viewer is not None and alert_service.can_reassign(a, viewer),
                 offered_to=a.offered_to_operator.display_name if a.offered_to_operator else None,
             )
             for a in incident.alerts if a.cancelled_at is None

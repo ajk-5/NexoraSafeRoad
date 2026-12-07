@@ -120,7 +120,8 @@
   --control-lg: 48px;
 
   /* Layout */
-  --rail-width: 96px;
+  --rail-width: 224px;
+  --rail-compact-width: 64px;
   --queue-width: 268px;
 
   --ease: cubic-bezier(0.2, 0, 0, 1);

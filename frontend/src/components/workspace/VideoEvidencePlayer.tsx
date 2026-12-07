@@ -77,7 +77,7 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
     const late = Date.now() - Date.parse(detectedAt) > CLIP_GRACE_MS;
     return (
       <Card title={t("Video evidence")} icon="camera" className="video-card">
-        <div className="video-frame">
+        <div className="video-frame video-placeholder">
           <div className="video-overlay">
             <Icon name={late ? "videoOff" : "clock"} size="lg" />
             <strong>{late ? t("No clip received") : t("Clip not uploaded yet")}</strong>
@@ -121,7 +121,7 @@ export function VideoEvidencePlayer({ url, cameraId, detectedAt }: Props) {
   return (
     <Card title={t("Video evidence")} icon="camera" className="video-card">
       <div className={`video-player${fullscreen ? " is-fullscreen" : ""}`} ref={playerRef}>
-        <div className="video-frame">
+        <div className={`video-frame${load === "error" ? " video-placeholder" : ""}`}>
           <video
             key={`${url}#${attempt}`}
             ref={videoRef}

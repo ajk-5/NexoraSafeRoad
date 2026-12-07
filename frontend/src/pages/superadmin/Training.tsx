@@ -594,7 +594,7 @@ function PredictionReview({ overview }: { overview: TrainingOverview | undefined
             onChange={setVerdict}
           />
           {toReview > 0 && (
-            <Link to="/superadmin/incidents" className="btn btn-ghost btn-sm">
+            <Link to="/superadmin/history" className="btn btn-ghost btn-sm">
               {toReview} {t("not reviewed yet")}
               <Icon name="chevronRight" size="sm" />
             </Link>

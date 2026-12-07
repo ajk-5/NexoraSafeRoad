@@ -3,7 +3,7 @@ from fastapi import APIRouter
 from ..database import utcnow
 from ..deps import DB, AdminOperator, CurrentOperator, ServiceOperator
 from ..models import Alert, AlertStatus, Operator
-from ..schemas.alert import AlertAcceptance, AlertOut, AlertStatusUpdate
+from ..schemas.alert import AlertAcceptance, AlertOut, AlertReassign, AlertStatusUpdate
 from ..services import alert_service, station_service
 from .incidents import station_out
 
@@ -16,6 +16,8 @@ def alert_out(alert: Alert, viewer: Operator) -> AlertOut:
         id=alert.id,
         incident_id=incident.id,
         incident_reference=incident.reference,
+        camera_id=incident.camera_id,
+        video_url=incident.video_url,
         service_type=alert.service_type,
         dispatch_reason=(incident.service_reasons or {}).get(alert.service_type),
         status=alert.status,
@@ -38,6 +40,7 @@ def alert_out(alert: Alert, viewer: Operator) -> AlertOut:
         reminder_count=alert.reminder_count or 0,
         follow_up_due_at=alert_service.follow_up_due_at(alert),
         can_remind=alert_service.can_remind(alert, viewer, utcnow()),
+        can_reassign=alert_service.can_reassign(alert, viewer),
     )
 
 
@@ -69,6 +72,13 @@ def update_status(alert_id: int, body: AlertStatusUpdate, db: DB, operator: Serv
 @router.post("/{alert_id}/remind", response_model=AlertOut)
 def remind(alert_id: int, db: DB, operator: AdminOperator):
     alert = alert_service.remind(db, alert_id, operator, utcnow())
+    db.commit()
+    return alert_out(alert, operator)
+
+
+@router.post("/{alert_id}/reassign", response_model=AlertOut)
+def reassign(alert_id: int, db: DB, operator: AdminOperator, body: AlertReassign | None = None):
+    alert = alert_service.reassign(db, alert_id, operator, utcnow(), body.station_id if body else None)
     db.commit()
     return alert_out(alert, operator)
 

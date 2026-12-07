@@ -17,10 +17,16 @@ class AlertStatusUpdate(Schema):
     status: Literal[AlertStatus.EN_ROUTE, AlertStatus.ON_SCENE, AlertStatus.RESOLVED]
 
 
+class AlertReassign(Schema):
+    station_id: str | None = None
+
+
 class AlertOut(Schema):
     id: int
     incident_id: int
     incident_reference: str
+    camera_id: str
+    video_url: str | None = None
     service_type: ServiceType
     dispatch_reason: str | None
     status: AlertStatus
@@ -43,3 +49,4 @@ class AlertOut(Schema):
     reminder_count: int
     follow_up_due_at: datetime
     can_remind: bool
+    can_reassign: bool = False

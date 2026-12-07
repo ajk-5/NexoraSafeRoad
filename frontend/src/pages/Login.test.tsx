@@ -55,7 +55,7 @@ it("lets a locked operator send an unlock request with their username", async ()
     await userEvent.type(screen.getByLabelText("Password"), "wrong");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect((await screen.findByRole("alert")).textContent).toContain("This account is locked.");
-    await userEvent.click(screen.getByRole("link", { name: "Contact a super admin to unlock your account" }));
+    await userEvent.click(screen.getByRole("link", { name: "Contact to unlock your account" }));
     expect((screen.getByLabelText("Username") as HTMLInputElement).value).toBe("police1");
     await userEvent.click(screen.getByRole("button", { name: "Send unlock request" }));
     expect(requestUnlock).toHaveBeenCalledWith("police1");

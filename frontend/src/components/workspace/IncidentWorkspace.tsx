@@ -101,7 +101,7 @@ export function IncidentWorkspace({ id, backTo, backLabel = t("Back to the queue
               <AIInsights incident={incident} />
             </div>
             {decisionInMain && decision}
-            {!decisionInMain && <div className="ws-area-video">
+            <div className="ws-area-video">
               <VideoEvidence
                 key={decisionInMain ? "review" : "verification"}
                 reviewOnly={decisionInMain}
@@ -109,7 +109,7 @@ export function IncidentWorkspace({ id, backTo, backLabel = t("Back to the queue
                 cameraId={incident.cameraId}
                 detectedAt={incident.detectedAt}
               />
-            </div>}
+            </div>
           </div>
           <div className="ws-col ws-col-side">
             {!decisionInMain && decision}

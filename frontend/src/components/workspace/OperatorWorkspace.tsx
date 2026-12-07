@@ -17,10 +17,11 @@ import { IncidentSummary } from "./IncidentSummary";
 import { IncidentTimeline } from "./IncidentTimeline";
 import { InterventionPanel } from "./InterventionPanel";
 import { LocationPanel } from "./LocationPanel";
+import { VideoEvidence } from "./VideoEvidencePlayer";
 import { WorkspaceSkeleton } from "./WorkspaceSkeleton";
 
 /** A service operator's view of one incident: the evidence, where to go, and their intervention. */
-export function OperatorWorkspace({ id }: { id: number }) {
+export function OperatorWorkspace({ id, backTo, backLabel = t("Back to alerts") }: { id: number; backTo?: string; backLabel?: string }) {
   const operator = useOperator();
   const { update } = useAuth();
   const live = useLive();
@@ -43,11 +44,20 @@ export function OperatorWorkspace({ id }: { id: number }) {
     void api.me().then(update, () => {}); // BUSY after accepting, free after resolving
   };
 
+  // Once accepted, collapse the video into a compact "Review accident video" button and move the
+  // intervention panel into its place, matching the operator workspace after confirmation.
+  const interventionInMain = alert !== null && alert.status !== "SENT";
+  const intervention = (
+    <div className="ws-area-decision">
+      <InterventionPanel alert={alert} operator={operator} incidentId={incident.id} onChanged={refresh} />
+    </div>
+  );
+
   return (
-    <article className="workspace service-workspace" aria-labelledby="ws-title">
-      <Link to={homePath(operator.role)} className="btn btn-ghost btn-sm ws-back">
+    <article className={`workspace service-workspace${interventionInMain ? " confirmed-workspace" : ""}`} aria-labelledby="ws-title">
+      <Link to={backTo ?? homePath(operator.role)} className={`btn btn-ghost btn-sm ws-back${backTo ? " always" : ""}`}>
         <Icon name="chevronLeft" size="sm" />
-        {t("Back to alerts")}
+        {backLabel}
       </Link>
       {error && <StaleNotice message={error} onRetry={reload} />}
       <div className="workspace-primary">
@@ -61,12 +71,14 @@ export function OperatorWorkspace({ id }: { id: number }) {
             <div className="ws-area-ai">
               <AIInsights incident={incident} />
             </div>
-            <div className="ws-area-location">
-              <LocationPanel
-                incident={incident}
-                role={operator.role}
-                stations={alert?.station ? [{ service: alert.serviceType, station: alert.station }] : []}
-                stationsNote={t("Marker: your responding station.")}
+            {interventionInMain && intervention}
+            <div className="ws-area-video">
+              <VideoEvidence
+                key={interventionInMain ? "review" : "verification"}
+                reviewOnly={interventionInMain}
+                url={incident.videoUrl ?? alert?.videoUrl ?? null}
+                cameraId={incident.cameraId}
+                detectedAt={incident.detectedAt}
               />
             </div>
             <div className="ws-area-progress">
@@ -83,8 +95,14 @@ export function OperatorWorkspace({ id }: { id: number }) {
             </div>
           </div>
           <div className="ws-col ws-col-side">
-            <div className="ws-area-decision">
-              <InterventionPanel alert={alert} operator={operator} incidentId={incident.id} onChanged={refresh} />
+            {!interventionInMain && intervention}
+            <div className="ws-area-location">
+              <LocationPanel
+                incident={incident}
+                role={operator.role}
+                stations={alert?.station ? [{ service: alert.serviceType, station: alert.station }] : []}
+                stationsNote={t("Marker: your responding station.")}
+              />
             </div>
           </div>
         </div>

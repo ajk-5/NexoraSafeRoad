@@ -6,12 +6,12 @@ export const faqs: Faq[] = [
   {
     id: 1,
     en: {
-      question: "How does Nexora protect individual freedoms and comply with the GDPR?",
-      answer: "Nexora incorporates privacy by design. Video feeds do not use facial recognition. Data is anonymized in real time and stored on secure sovereign servers in France.",
+      question: "What data does SafeRoad use?",
+      answer: "SafeRoad uses camera detections and available clips to help operators review possible incidents. Access and retention depend on the deployment. See the Privacy Policy in the footer for details.",
     },
     fr: {
-      question: "Comment Nexora garantit-il le respect du RGPD et des libertés individuelles ?",
-      answer: "Nexora intègre la protection de la vie privée dès la conception (Privacy by Design). Aucun flux vidéo n'effectue de reconnaissance faciale. Les données sont anonymisées en temps réel et stockées sur des serveurs souverains sécurisés en France.",
+      question: "Quelles données SafeRoad utilise-t-il ?",
+      answer: "SafeRoad utilise les signalements des caméras et les extraits vidéo disponibles pour aider les opérateurs à vérifier les incidents possibles. L’accès et la conservation dépendent du déploiement. Consultez la politique de confidentialité en bas de page.",
     },
   },
   {
@@ -29,11 +29,11 @@ export const faqs: Faq[] = [
     id: 3,
     en: {
       question: "How long does it usually take to get started?",
-      answer: "The initial sovereign cloud deployment takes less than 48 hours. Training for your urban monitoring center operators takes half a day.",
+      answer: "Setup time depends on the hosting environment, access to the camera feeds and operator training needs.",
     },
     fr: {
       question: "Quel est le délai moyen de mise en service ?",
-      answer: "Le déploiement initial de la solution cloud souveraine prend moins de 48 heures. La formation de vos opérateurs du CSU (Centre de Supervision Urbain) s'effectue en une demi-journée grâce à notre interface intuitive.",
+      answer: "Le délai de mise en service dépend de l’environnement d’hébergement, de l’accès aux flux des caméras et des besoins de formation des opérateurs.",
     },
   },
   {

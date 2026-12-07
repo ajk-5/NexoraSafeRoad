@@ -3,6 +3,7 @@ import { BrandEmblem, BrandIcon, BrandLogo, BrandWordmarkDark } from "../compone
 import { LanguageSelect } from "../i18n/LanguageSelect";
 import { language, loginHref } from "../i18n/language";
 import { faqs } from "./faqs";
+import { LegalFooterLinks } from "./LegalPolicies";
 
 const copy = (english: string, french: string) => language === "fr" ? french : english;
 
@@ -117,7 +118,7 @@ export function Landing() {
 
                         {/* Trust micro-copy */}
                         <div className="pt-4 flex items-center gap-6 text-xs font-medium text-slate-500">
-                            <span className="flex items-center gap-1.5"><i className="fa-solid fa-shield-halved text-emerald-500 text-sm"></i> {copy("GDPR certified & sovereign", "Certifié RGPD & Souverain")}</span>
+                            <span className="flex items-center gap-1.5"><i className="fa-solid fa-shield-halved text-emerald-500 text-sm"></i> {copy("Role-based access", "Accès selon le rôle")}</span>
                             <span className="flex items-center gap-1.5"><i className="fa-solid fa-bolt text-amber-500 text-sm"></i> {copy("Rapid deployment", "Déploiement rapide")}</span>
                         </div>
                     </div>
@@ -580,10 +581,10 @@ export function Landing() {
                             <span className="text-nexora-400 font-mono text-xs uppercase tracking-wider font-semibold">{copy("Ethical algorithms", "Algorithmes Ethiques")}</span>
                             <h3 className="font-heading text-2xl sm:text-3xl font-bold">{copy("Anticipate an incident before it happens", "Anticipez avant que l'événement ne surviene")}</h3>
                             <p className="text-slate-400 text-sm leading-relaxed">
-                                {copy("Our algorithms analyze anonymized events to detect unusual behavior and congestion without facial recognition.", "Nos algorithmes d'analyse d'événements anonymisés détectent les anomalies de comportement et les encombrements sans reconnaissance faciale.")}
+                                {copy("SafeRoad flags possible road incidents from camera footage. An operator reviews each detection before deciding whether to alert a service.", "SafeRoad repère les incidents routiers possibles à partir des images des caméras. Un opérateur vérifie chaque signalement avant de décider s’il faut alerter un service.")}
                             </p>
                             <ul className="space-y-3 text-sm text-slate-300">
-                                <li className="flex items-center gap-3"><i className="fa-solid fa-circle-check text-nexora-400"></i> {copy("Privacy by design (GDPR)", "100% Respectueux de la vie privée (RGPD)")}</li>
+                                <li className="flex items-center gap-3"><i className="fa-solid fa-circle-check text-nexora-400"></i> {copy("Incident activity history", "Historique des actions sur les incidents")}</li>
                                 <li className="flex items-center gap-3"><i className="fa-solid fa-circle-check text-nexora-400"></i> {copy("Early warnings of disturbances or illegal dumping", "Alertes précoce de débordements ou dépôts sauvages")}</li>
                                 <li className="flex items-center gap-3"><i className="fa-solid fa-circle-check text-nexora-400"></i> {copy("Traffic and footfall forecasts", "Prévisions de trafic et de fréquentation")}</li>
                             </ul>
@@ -658,8 +659,8 @@ export function Landing() {
                         <div className="text-xs sm:text-sm text-slate-300 mt-2 font-medium">{copy("Average response time", "Temps moyen de prise en charge")}</div>
                     </div>
                     <div>
-                        <div className="font-heading text-4xl sm:text-5xl font-extrabold text-cyan-400">100%</div>
-                        <div className="text-xs sm:text-sm text-slate-300 mt-2 font-medium">{copy("Sovereign hosting (France/EU)", "Hébergement Souverain (France/UE)")}</div>
+                        <div className="font-heading text-4xl sm:text-5xl font-extrabold text-cyan-400">2</div>
+                        <div className="text-xs sm:text-sm text-slate-300 mt-2 font-medium">{copy("Interface languages", "Langues d’interface")}</div>
                     </div>
                     <div>
                         <div className="font-heading text-4xl sm:text-5xl font-extrabold text-cyan-400">24/7</div>
@@ -726,14 +727,15 @@ export function Landing() {
 
     {/* FOOTER */}
     <footer className="bg-slate-950 text-slate-400 py-12 border-t border-slate-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-6">
-            <BrandLogo className="h-9 w-auto" alt="Nexora" loading="lazy" />
-            <p className="text-xs text-slate-500">
-                {copy("© 2026 Nexora Technologies. All rights reserved. A solution for local authorities and smart communities.", "© 2026 Nexora Technologies. Tous droits réservés. Solution pour collectivités et territoires intelligents.")}
-            </p>
-            <div className="flex gap-4 text-slate-400 text-sm">
-                <a href="#" className="hover:text-white transition"><i className="fa-brands fa-linkedin"></i></a>
-                <a href="#" className="hover:text-white transition"><i className="fa-brands fa-twitter"></i></a>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col sm:flex-row justify-between items-center gap-4 border-b border-slate-800 pb-6">
+                <BrandLogo className="h-9 w-auto" alt="Nexora" loading="lazy" />
+                <p className="text-xs text-slate-400 text-center">
+                    {copy("Nexora SafeRoad · SafeCity / DataCity project, EFREI 2026", "Nexora SafeRoad · Projet SafeCity / DataCity, EFREI 2026")}
+                </p>
+            </div>
+            <div className="mt-4">
+                <LegalFooterLinks />
             </div>
         </div>
     </footer>

@@ -2,12 +2,20 @@ import { t } from "../i18n/messages";
 import { suggestionText } from "../i18n/serverText";
 import { formatTime, stationDistance } from "../format";
 import { ALERT_FLOW, ALERT_STATUS_LABELS, SERVICE_SHORT_LABELS } from "../labels";
-import type { IncidentAlert } from "../types/api";
+import type { IncidentAlert, ServiceType, Station } from "../types/api";
 import { AlertStatusBadge } from "./Badges";
 import { AlertFollowUp } from "./AlertFollowUp";
 
 /** Where each alerted service is in its intervention: Sent → Accepted → En route → On scene → Resolved. */
-export function AlertProgress({ alerts, onChanged }: { alerts: IncidentAlert[]; onChanged?: () => void }) {
+export function AlertProgress({
+  alerts,
+  nearby,
+  onChanged,
+}: {
+  alerts: IncidentAlert[];
+  nearby?: Partial<Record<ServiceType, Station[]>>;
+  onChanged?: () => void;
+}) {
   if (alerts.length === 0) return null;
   return (
     <ul className="alert-progress">
@@ -40,7 +48,9 @@ export function AlertProgress({ alerts, onChanged }: { alerts: IncidentAlert[]; 
                 </li>
               ))}
             </ol>
-            {alert.status === "SENT" && onChanged && <AlertFollowUp alert={alert} onChanged={onChanged} />}
+            {alert.status === "SENT" && onChanged && (
+              <AlertFollowUp alert={alert} stations={nearby?.[alert.serviceType]} onChanged={onChanged} />
+            )}
           </li>
         );
       })}

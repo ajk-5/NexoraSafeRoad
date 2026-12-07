@@ -114,8 +114,10 @@ export function MapPage() {
         {selected && (
           <section className="map-detail card" aria-label={t("Selected incident {0}", selected.reference)}>
             <div className="map-detail-head">
-              <SeverityBadge severity={selected.severity} />
-              <IncidentStatusBadge status={selected.status} />
+              <div className="map-detail-badges">
+                <SeverityBadge severity={selected.severity} />
+                <IncidentStatusBadge status={selected.status} />
+              </div>
               <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label={t("Close")} onClick={() => setParams({}, { replace: true })}>
                 <Icon name="x" size="sm" />
               </button>

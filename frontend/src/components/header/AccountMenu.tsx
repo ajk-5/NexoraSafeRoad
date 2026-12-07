@@ -33,7 +33,7 @@ export function AccountMenu({ operator, onSignOut }: { operator: Operator; onSig
   };
 
   return (
-    <div className="menu" ref={rootRef}>
+    <div className="menu account-menu" ref={rootRef}>
       <button
         ref={buttonRef}
         type="button"
@@ -64,7 +64,7 @@ export function AccountMenu({ operator, onSignOut }: { operator: Operator; onSig
           <div className="menu-heading section-title" id="theme-label">
             {t("Appearance")}
           </div>
-          <div className="segmented block theme-switch" role="group" aria-labelledby="theme-label">
+          <div className="segmented theme-switch" role="group" aria-labelledby="theme-label">
             {THEMES.map((option) => (
               <button key={option.value} type="button" aria-pressed={theme === option.value} onClick={() => setThemeChoice(option.value)}>
                 <Icon name={option.icon} size="sm" />

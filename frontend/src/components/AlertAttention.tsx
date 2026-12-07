@@ -2,8 +2,9 @@ import { t } from "../i18n/messages";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
+import { isPendingServiceAlert } from "../domain/alerts";
+import { needsServiceFollowUp, SEVERITY_RANK } from "../domain/incidents";
 import { SEVERITY_LABELS } from "../labels";
-import { SEVERITY_RANK } from "../domain/incidents";
 import { workspacePath } from "../paths";
 import { enableSound, playAlertSound, soundReady, stopSound } from "../services/alertSound";
 import { useLive } from "../services/live";
@@ -24,7 +25,7 @@ export function AlertAttention({ operator }: { operator: Operator }) {
       .map((i) => ({ key: `incident-${i.id}`, id: i.id, reference: i.reference, severity: i.severity,
         time: i.detectedAt, pending: i.status === "ASSIGNED" || (i.severity === "HIGH" && !i.confirmedAt) }))
     : operator.role === "SUPERADMIN" ? []
-    : (alerts.data ?? []).filter((a) => a.status === "SENT" && a.canAccept)
+    : (alerts.data ?? []).filter(isPendingServiceAlert)
       .map((a) => ({ key: `alert-${a.id}-${a.sentAt}${a.lastRemindedAt ? `-reminder-${a.lastRemindedAt}` : ""}${a.offeredTo ? `-offer-${a.offeredTo}` : ""}`, id: a.incidentId, reference: a.incidentReference, severity: a.severity,
         time: a.sentAt, pending: true })), [operator.role, incidents.data, alerts.data]);
   const pending = desktopPending.filter((item) => item.pending).sort((a, b) =>
@@ -41,7 +42,7 @@ export function AlertAttention({ operator }: { operator: Operator }) {
   const serious = pending.filter((item) => item.severity === "HIGH");
   const signature = audible.map((item) => item.key).sort().join(",");
   const severity = audible[0]?.severity ?? "LOW";
-  const followUps = operator.role === "ADMIN" ? (incidents.data ?? []).filter((i) => i.alerts.some((a) => a.canRemind)) : [];
+  const followUps = operator.role === "ADMIN" ? (incidents.data ?? []).filter(needsServiceFollowUp) : [];
 
   useEffect(() => {
     const unlock = () => { void enableSound().then(setReady); };

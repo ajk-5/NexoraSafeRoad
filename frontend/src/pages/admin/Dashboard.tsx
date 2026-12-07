@@ -1,9 +1,10 @@
 import { t } from "../../i18n/messages";
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 
 import { Icon } from "../../components/Icon";
 import { IncidentQueue } from "../../components/queue/IncidentQueue";
+import { Notice } from "../../components/ui";
 import { IncidentWorkspace } from "../../components/workspace/IncidentWorkspace";
 import type { QueueFilter } from "../../domain/incidents";
 import { parseId } from "../../paths";
@@ -22,10 +23,31 @@ export function AdminDashboard() {
   const operator = useOperator();
   const { incidents } = useLive();
   const [params, setParams] = useSearchParams();
+  const [resolvedReference, setResolvedReference] = useState<string | null>(null);
 
   const explicitId = parseId(params.get("incident"));
-  const selectedId = explicitId ?? operator.currentIncidentId;
+  const candidateId = explicitId ?? operator.currentIncidentId;
+  const candidateIncident = candidateId === null ? undefined : (incidents.data ?? []).find((i) => i.id === candidateId);
+  // Only remove from the operator dashboard once every alerted service has resolved (completely RESOLVED).
+  const selectedIsResolved = candidateIncident?.status === "RESOLVED";
+  const selectedId = selectedIsResolved ? null : candidateId;
   const workspaceRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!selectedIsResolved || !candidateIncident) return;
+    setResolvedReference(candidateIncident.reference);
+    if (explicitId !== null) {
+      setParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          next.delete("incident");
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  }, [selectedIsResolved, candidateIncident, explicitId, setParams]);
+
   // A newly chosen incident starts at its top, not where the previous one was scrolled to.
   useEffect(() => {
     workspaceRef.current?.scrollTo?.({ top: 0 });
@@ -53,7 +75,7 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className={`page-bleed dashboard${explicitId !== null ? " has-selection" : ""}`}>
+    <div className={`page-bleed dashboard${explicitId !== null && !selectedIsResolved ? " has-selection" : ""}`}>
       <div className="dashboard-body">
         <IncidentQueue
           incidents={incidents.data}
@@ -66,6 +88,14 @@ export function AdminDashboard() {
           linkFor={linkFor}
         />
         <div className="workspace-area" ref={workspaceRef}>
+          {resolvedReference && (
+            <div className="resolved-dashboard-banner">
+              <Notice tone="success" live="status">
+                <strong>{resolvedReference}</strong> {t("is completely resolved and has moved to")}{" "}
+                <Link to="/admin/history">{t("History")}</Link>.
+              </Notice>
+            </div>
+          )}
           {selectedId === null ? <IdleWorkspace operator={operator} waiting={waiting} /> : <IncidentWorkspace key={selectedId} id={selectedId} />}
         </div>
       </div>

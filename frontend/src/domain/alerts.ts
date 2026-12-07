@@ -9,6 +9,16 @@ export const ALERT_FILTERS: AlertFilter[] = ["new", "mine", "all"];
 
 export const ALERT_FILTER_LABELS: Record<AlertFilter, string> = { new: t("New"), mine: t("Mine"), all: t("All") };
 
+/** Still needing action on the live dashboard; resolved alerts move to History. */
+export function isOpenAlert(alert: Pick<Alert, "status">): boolean {
+  return alert.status !== "RESOLVED";
+}
+
+/** A new alert this operator can act on, including an offer directed to them. */
+export function isPendingServiceAlert(alert: Pick<Alert, "status" | "canAccept">): boolean {
+  return alert.status === "SENT" && alert.canAccept;
+}
+
 /** Accepted by me, whether still running or resolved. */
 export function isMyAlert(alert: Alert, operator: Pick<Operator, "displayName">): boolean {
   return alert.canUpdate || (alert.assignedOperator !== null && alert.assignedOperator === operator.displayName);

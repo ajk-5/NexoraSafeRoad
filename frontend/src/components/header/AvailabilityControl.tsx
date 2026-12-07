@@ -72,13 +72,17 @@ export function AvailabilityControl({ operator, onUpdate }: Props) {
       <OperatorStatusBadge status={operator.status} />
       <button
         type="button"
-        className="btn btn-secondary btn-sm"
+        className="btn btn-secondary btn-sm availability-btn"
         onClick={onClick}
         disabled={busy || operator.status === "OFFLINE"}
+        aria-label={paused ? t("Resume") : t("Pause")}
         aria-describedby={error ? "availability-error" : undefined}
       >
         <Icon name={paused ? "play" : "pause"} size="sm" />
-        {paused ? t("Resume") : t("Pause")}
+        <span className="availability-btn-label">{paused ? t("Resume") : t("Pause")}</span>
+        <span className="nav-tooltip" aria-hidden="true">
+          {paused ? t("Resume") : t("Pause")}
+        </span>
       </button>
 
       {error && !asking && (

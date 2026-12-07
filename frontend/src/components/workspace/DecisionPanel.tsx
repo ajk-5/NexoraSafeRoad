@@ -198,7 +198,7 @@ export function DecisionPanel({ incident, viewer, selected, onSelect, nearby, ch
         {stage.kind === "waiting" && <WaitingNotice incident={incident} viewer={viewer} />}
         {stage.kind === "readOnly" && <ReadOnlyNotice stage={stage} />}
         {stage.kind === "decided" && <>
-          <Outcome incident={incident} onChanged={incident.canRevise ? onChanged : undefined} />
+          <Outcome incident={incident} nearby={nearby} onChanged={incident.canRevise ? onChanged : undefined} />
           {incident.canRevise && <button type="button" className="btn btn-secondary btn-sm revise-button" disabled={busy !== null}
             onClick={() => incident.status === "DECLINED" ? void reconsider() : setRevising(true)}>
             <Icon name="replay" size="sm" />{incident.status === "DECLINED" ? t("Reopen decision") : t("Revise services")}
@@ -322,7 +322,7 @@ function ReadOnlyNotice({ stage }: { stage: Extract<ReviewStage, { kind: "readOn
   );
 }
 
-function Outcome({ incident, onChanged }: { incident: Incident; onChanged?: () => void }) {
+function Outcome({ incident, nearby, onChanged }: { incident: Incident; nearby?: NearbyStations; onChanged?: () => void }) {
   const by = incident.assignedAdmin ? t(" by {0}", incident.assignedAdmin) : "";
   const at = incident.decidedAt ? t(" at {0}", formatTime(incident.decidedAt)) : "";
   if (incident.status === "DECLINED") {
@@ -345,7 +345,7 @@ function Outcome({ incident, onChanged }: { incident: Incident; onChanged?: () =
         {at}
       </div>
       {incident.status === "RESOLVED" && <span className="assessment-chip confirmed-chip">{t("All services resolved")}</span>}
-      <AlertProgress alerts={incident.alerts} onChanged={onChanged} />
+      <AlertProgress alerts={incident.alerts} nearby={nearby} onChanged={onChanged} />
     </div>
   );
 }

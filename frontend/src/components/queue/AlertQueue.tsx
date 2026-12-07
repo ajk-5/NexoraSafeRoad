@@ -2,7 +2,7 @@ import { t } from "../../i18n/messages";
 import { memo, useMemo } from "react";
 import { Link } from "react-router";
 
-import { ALERT_FILTER_LABELS, ALERT_FILTERS, isMyAlert, matchesAlertFilter, sortAlerts, type AlertFilter } from "../../domain/alerts";
+import { ALERT_FILTER_LABELS, ALERT_FILTERS, isMyAlert, isOpenAlert, matchesAlertFilter, sortAlerts, type AlertFilter } from "../../domain/alerts";
 import { alertDescription, elapsed, formatTime, locationLabel } from "../../format";
 import { useNow } from "../../services/useNow";
 import type { Alert, Operator } from "../../types/api";
@@ -31,9 +31,9 @@ const EMPTY: Record<AlertFilter, { title: string; text: string }> = {
 /** The service operator's queue: their running intervention, then new alerts, then history. */
 export function AlertQueue({ alerts, error, onRetry, operator, selectedIncidentId, linkFor, filter, onFilter }: Props) {
   const now = useNow(15_000);
-  const all = useMemo(() => alerts ?? [], [alerts]);
-  const shown = useMemo(() => sortAlerts(all.filter((a) => matchesAlertFilter(a, filter, operator))), [all, filter, operator]);
-  const segments = ALERT_FILTERS.map((key) => ({ key, label: ALERT_FILTER_LABELS[key], count: all.filter((a) => matchesAlertFilter(a, key, operator)).length }));
+  const open = useMemo(() => (alerts ?? []).filter(isOpenAlert), [alerts]);
+  const shown = useMemo(() => sortAlerts(open.filter((a) => matchesAlertFilter(a, filter, operator))), [open, filter, operator]);
+  const segments = ALERT_FILTERS.map((key) => ({ key, label: ALERT_FILTER_LABELS[key], count: open.filter((a) => matchesAlertFilter(a, key, operator)).length }));
 
   return (
     <section className="queue" aria-labelledby="queue-title">
@@ -100,6 +100,12 @@ const AlertCard = memo(function AlertCard({ alert, to, selected, mine, now }: { 
       </div>
       <div className="queue-card-bottom">
         <AlertStatusBadge status={alert.status} />
+        {alert.videoUrl && (
+          <span className="queue-card-video" title={t("Video evidence")}>
+            <Icon name="camera" size="sm" />
+            <span>{t("Clip")}</span>
+          </span>
+        )}
         <span className="queue-card-ref mono">{alert.incidentReference}</span>
       </div>
       {alert.assignedOperator && !alert.canUpdate && (

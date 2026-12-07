@@ -137,7 +137,7 @@ function ChartCard({ title, description, rows, empty }: { title: string; descrip
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: -18 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={grid} />
-              <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: grid }} tick={{ fill: axis, fontSize: 12 }} interval={0} />
+              <XAxis dataKey="name" tickLine={false} axisLine={{ stroke: grid }} tick={{ fill: axis, fontSize: 12 }} interval="preserveStartEnd" />
               <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: axis, fontSize: 12 }} />
               <Tooltip
                 cursor={{ fill: theme === "dark" ? "rgb(96 165 250 / 0.1)" : "rgb(37 99 235 / 0.06)" }}
@@ -155,17 +155,19 @@ function ChartCard({ title, description, rows, empty }: { title: string; descrip
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-          <table className="visually-hidden">
-            <caption>{title}</caption>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.name}>
-                  <th scope="row">{row.name}</th>
-                  <td>{row.count}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="visually-hidden">
+            <table>
+              <caption>{title}</caption>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.name}>
+                    <th scope="row">{row.name}</th>
+                    <td>{row.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </figure>
       )}
     </Card>

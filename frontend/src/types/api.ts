@@ -83,6 +83,7 @@ export interface IncidentAlert {
   reminderCount: number;
   followUpDueAt: string;
   canRemind: boolean;
+  canReassign?: boolean;
   offeredTo: string | null;
   dispatchReason: string | null;
   id: number;
@@ -138,10 +139,13 @@ export interface Alert {
   reminderCount: number;
   followUpDueAt: string;
   canRemind: boolean;
+  canReassign?: boolean;
   dispatchReason: string | null;
   id: number;
   incidentId: number;
   incidentReference: string;
+  cameraId: string;
+  videoUrl: string | null;
   serviceType: ServiceType;
   status: AlertStatus;
   severity: Severity;

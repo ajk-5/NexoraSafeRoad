@@ -40,6 +40,11 @@ export function actionText(message: string): string {
     const target = passed[2]!;
     return t("Passed {0} alert to {1}.", serviceName(passed[1]!), target === "the service queue; no other operator is currently available" ? t(target) : target);
   }
+  const reassigned = /^Reassigned (\w+) alert to (.+)\.$/.exec(message);
+  if (reassigned) {
+    const target = reassigned[2]!;
+    return t("Reassigned {0} alert to {1}.", serviceName(reassigned[1]!), target === "the next available unit" ? t(target) : target);
+  }
   const dispatch = "Revised dispatch. Services selected: ";
   if (message.startsWith(dispatch)) {
     const selection = message.slice(dispatch.length);

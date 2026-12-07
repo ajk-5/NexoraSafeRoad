@@ -198,6 +198,7 @@ export const api = {
   acceptAlert: (id: number, status: AlertAcceptance = "ACCEPTED") => request<Alert>("POST", `/alerts/${id}/accept`, { status }),
   updateAlert: (id: number, status: AlertUpdate) => request<Alert>("POST", `/alerts/${id}/status`, { status }),
   remindAlert: (id: number) => request<Alert>("POST", `/alerts/${id}/remind`),
+  reassignAlert: (id: number, stationId?: string) => request<Alert>("POST", `/alerts/${id}/reassign`, stationId ? { stationId } : {}),
   passAlert: (id: number) => request<Alert>("POST", `/alerts/${id}/pass`),
   personalStatistics: () => request<PersonalStatistics>("GET", "/statistics/me"),
 

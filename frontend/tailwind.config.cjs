@@ -1,5 +1,5 @@
 module.exports = {
-    content: ["./src/landing/Landing.tsx", "./src/components/BrandLogo.tsx"],
+    content: ["./src/landing/*.tsx", "./src/components/BrandLogo.tsx"],
     theme: {
         extend: {
             fontFamily: {

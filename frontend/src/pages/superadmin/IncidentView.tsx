@@ -9,7 +9,7 @@ export function SuperadminIncident() {
   if (id === null) return <Notice tone="error">{t("This incident does not exist.")}</Notice>;
   return (
     <div className="workspace-container">
-      <IncidentWorkspace key={id} id={id} backTo="/superadmin/incidents" backLabel={t("Back to incidents")} />
+      <IncidentWorkspace key={id} id={id} backTo="/superadmin/history" backLabel={t("Back to history")} />
     </div>
   );
 }

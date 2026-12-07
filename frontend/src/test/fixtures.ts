@@ -42,7 +42,7 @@ export function makeIncident(overrides: Partial<Incident> = {}): Incident {
 
 export function makeIncidentAlert(overrides: Partial<IncidentAlert> = {}): IncidentAlert {
   return {
-    lastRemindedAt: null, reminderCount: 0, canRemind: false, offeredTo: null,
+    lastRemindedAt: null, reminderCount: 0, canRemind: false, canReassign: true, offeredTo: null,
     followUpDueAt: "2026-10-20T10:06:30Z",
     dispatchReason: null,
     id: 1,
@@ -59,12 +59,14 @@ export function makeIncidentAlert(overrides: Partial<IncidentAlert> = {}): Incid
 
 export function makeAlert(overrides: Partial<Alert> = {}): Alert {
   return {
-    canPass: true, offeredTo: null, lastRemindedAt: null, reminderCount: 0, canRemind: false,
+    canPass: true, offeredTo: null, lastRemindedAt: null, reminderCount: 0, canRemind: false, canReassign: false,
     followUpDueAt: "2026-10-20T10:06:30Z",
     dispatchReason: null,
     id: 1,
     incidentId: 1,
     incidentReference: "INC-1001",
+    cameraId: "cam-01",
+    videoUrl: "/media/INC-1001.mp4",
     serviceType: "POLICE",
     status: "SENT",
     severity: "HIGH",

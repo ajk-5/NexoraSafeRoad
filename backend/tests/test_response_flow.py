@@ -105,6 +105,37 @@ class ResponseFlowTest(ApiTestCase):
         replacement = self.login("police2", Role.POLICE)
         self.assertTrue(self.get(path, replacement)["canAccept"])
 
+    def test_admin_can_reassign_unanswered_alert_to_another_unit_and_station(self):
+        dep1 = self.login("depannage1", Role.DEPANNAGE)
+        dep2 = self.login("depannage2", Role.DEPANNAGE)
+        incident = self.send(["DEPANNAGE"])
+        first_alert = incident["alerts"][0]
+        first_station = first_alert["station"]["id"] if first_alert["station"] else None
+        path = f"/api/alerts/{first_alert['id']}"
+
+        # Non-admins cannot reassign.
+        self.post(path + "/reassign", dep1, expect=403)
+
+        # First reassign skips the unresponsive first operator, targets depannage2 and switches station.
+        reassigned = self.post(path + "/reassign", self.admin)
+        self.assertEqual(reassigned["offeredTo"], "depannage2")
+        self.assertEqual(reassigned["reminderCount"], 1)
+        if first_station is not None and reassigned["station"] is not None:
+            self.assertNotEqual(reassigned["station"]["id"], first_station)
+        self.assertFalse(self.get(path, dep1)["canAccept"])
+        self.assertTrue(self.get(path, dep2)["canAccept"])
+
+        # If depannage2 also does not respond, reassigning again reopens to the entire service queue.
+        reopened = self.post(path + "/reassign", self.admin)
+        self.assertIsNone(reopened["offeredTo"])
+        self.assertTrue(self.get(path, dep1)["canAccept"])
+        self.assertTrue(self.get(path, dep2)["canAccept"])
+
+        # Once accepted, reassigning is blocked.
+        self.post(path + "/accept", dep2)
+        error = self.post(path + "/reassign", self.admin, expect=409)
+        self.assertEqual(error["error"], "REASSIGN_UNAVAILABLE")
+
     def test_personal_statistics_measure_contribution_and_response_time(self):
         first, second = self.send(), self.send()
         other = self.login("other")

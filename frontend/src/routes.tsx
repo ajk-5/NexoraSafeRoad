@@ -4,13 +4,12 @@ import { createBrowserRouter, Navigate, redirectDocument, useParams } from "reac
 
 import { Layout, type RouteHandle } from "./components/Layout";
 import { AdminDashboard } from "./pages/admin/Dashboard";
-import { AdminHistory } from "./pages/admin/History";
-import { AdminIncidents } from "./pages/admin/Incidents";
+import { AdminHistory, AdminHistoryDetail } from "./pages/admin/History";
 import { Login, UnlockAccount } from "./pages/Login";
 import { Settings } from "./pages/Settings";
 import { Impact } from "./pages/Impact";
 import { OperatorDashboard } from "./pages/operator/Dashboard";
-import { OperatorIncidents } from "./pages/operator/Incidents";
+import { OperatorHistory, OperatorHistoryDetail } from "./pages/operator/History";
 import { areaOf, homePath, type Area } from "./paths";
 import { useAuth } from "./services/auth";
 
@@ -54,9 +53,9 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <SuperadminOverview />, handle: title(t("Overview")) },
       { path: "settings", element: <Settings />, handle: title(t("Settings")) },
-      { path: "incidents", element: <AdminIncidents />, handle: title("Incidents") },
-      { path: "incidents/:id", element: <SuperadminIncident />, handle: title("Incident") },
       { path: "history", element: <AdminHistory />, handle: title(t("History")) },
+      { path: "incidents", element: <Navigate to="/superadmin/history" replace /> },
+      { path: "incidents/:id", element: <SuperadminIncident />, handle: title("Incident") },
       { path: "map", element: <MapPage />, handle: title(t("Map")) },
       { path: "training", element: <SuperadminTraining />, handle: title(t("AI & Training Data")) },
       { path: "training/jobs/:id", element: <SuperadminTrainingJob />, handle: title(t("AI & Training Data")) },
@@ -70,12 +69,13 @@ export const router = createBrowserRouter([
       { path: "impact", element: <Impact />, handle: title(t("Your impact")) },
       { index: true, element: <AdminDashboard />, handle: title(t("Dashboard")) },
       { path: "settings", element: <Settings />, handle: title(t("Settings")) },
-      { path: "incidents", element: <AdminIncidents />, handle: title("Incidents") },
+      { path: "incidents", element: <Navigate to="/admin/history" replace /> },
       { path: "incidents/:id", element: <ToWorkspace area="admin" /> },
       { path: "map", element: <MapPage />, handle: title(t("Map")) },
       { path: "history", element: <AdminHistory />, handle: title(t("History")) },
+      { path: "history/:id", element: <AdminHistoryDetail />, handle: title(t("History")) },
       // Earlier addresses. Statistics, training and accounts now belong to the super admin.
-      { path: "alerts", element: <Navigate to="/admin/incidents" replace /> },
+      { path: "alerts", element: <Navigate to="/admin/history" replace /> },
       { path: "analytics", element: <Navigate to="/admin" replace /> },
       { path: "statistics", element: <Navigate to="/admin" replace /> },
       { path: "training/*", element: <Navigate to="/admin" replace /> },
@@ -89,9 +89,11 @@ export const router = createBrowserRouter([
       { path: "impact", element: <Impact />, handle: title(t("Your impact")) },
       { index: true, element: <OperatorDashboard />, handle: title(t("Dashboard")) },
       { path: "settings", element: <Settings />, handle: title(t("Settings")) },
-      { path: "incidents", element: <OperatorIncidents />, handle: title("Incidents") },
+      { path: "incidents", element: <Navigate to="/operator/history" replace /> },
       { path: "incidents/:id", element: <ToWorkspace area="operator" /> },
       { path: "map", element: <MapPage />, handle: title(t("Map")) },
+      { path: "history", element: <OperatorHistory />, handle: title(t("History")) },
+      { path: "history/:id", element: <OperatorHistoryDetail />, handle: title(t("History")) },
       { path: "alerts", element: <Navigate to="/operator" replace /> },
     ],
   },

@@ -1,13 +1,52 @@
 import type { Severity } from "../types/api";
 
-export const ALERT_SOUND_PATTERNS = {
-  LOW: { spacing: 0.65 },
-  MEDIUM: { spacing: 0.4 },
-  HIGH: { spacing: 0.24 },
-} as const satisfies Record<Severity, { spacing: number }>;
+interface AlertTone {
+  offset: number;
+  frequency: number;
+  endFrequency?: number;
+}
 
-const TONE_FREQUENCY = 740;
-const PULSE_COUNT = 6;
+interface AlertSoundPattern {
+  waveform: OscillatorType;
+  peakGain: number;
+  duration: number;
+  tones: readonly AlertTone[];
+}
+
+const ALERT_SOUND_PATTERNS: Record<Severity, AlertSoundPattern> = {
+  LOW: {
+    waveform: "sine",
+    peakGain: 0.18,
+    duration: 0.24,
+    tones: [
+      { offset: 0, frequency: 540 },
+      { offset: 0.32, frequency: 720 },
+    ],
+  },
+  MEDIUM: {
+    waveform: "triangle",
+    peakGain: 0.24,
+    duration: 0.14,
+    tones: [
+      { offset: 0, frequency: 620 },
+      { offset: 0.18, frequency: 820 },
+      { offset: 0.36, frequency: 1040 },
+    ],
+  },
+  HIGH: {
+    waveform: "sawtooth",
+    peakGain: 0.3,
+    duration: 0.14,
+    tones: [
+      { offset: 0, frequency: 760, endFrequency: 1220 },
+      { offset: 0.16, frequency: 1220, endFrequency: 760 },
+      { offset: 0.32, frequency: 760, endFrequency: 1220 },
+      { offset: 0.7, frequency: 1220, endFrequency: 760 },
+      { offset: 0.86, frequency: 760, endFrequency: 1220 },
+      { offset: 1.02, frequency: 1220, endFrequency: 760 },
+    ],
+  },
+};
 
 let context: AudioContext | undefined;
 const playing = new Set<OscillatorNode>();
@@ -32,29 +71,34 @@ export function stopSound(): void {
   playing.clear();
 }
 
-/** Every severity uses the same six sharp tones; only their tempo changes. */
 export function playAlertSound(volume: number, severity: Severity = "HIGH"): boolean {
   if (!context || !soundReady()) return false;
   stopSound();
   const level = Math.max(0, Math.min(1, volume));
   if (level === 0) return true;
   const pattern = ALERT_SOUND_PATTERNS[severity];
-  for (let i = 0; i < PULSE_COUNT; i += 1) {
+  const peak = level * pattern.peakGain;
+  const burstStart = context.currentTime + 0.01;
+  for (const tone of pattern.tones) {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    const start = context.currentTime + i * pattern.spacing;
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(TONE_FREQUENCY, start);
+    const start = burstStart + tone.offset;
+    const end = start + pattern.duration;
+    oscillator.type = pattern.waveform;
+    oscillator.frequency.setValueAtTime(tone.frequency, start);
+    if (tone.endFrequency !== undefined) {
+      oscillator.frequency.linearRampToValueAtTime(tone.endFrequency, end);
+    }
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(level * 0.16, start + 0.005);
-    gain.gain.setValueAtTime(level * 0.16, start + 0.14);
-    gain.gain.linearRampToValueAtTime(0, start + 0.18);
+    gain.gain.linearRampToValueAtTime(peak, start + 0.008);
+    gain.gain.setValueAtTime(peak, start + pattern.duration / 2);
+    gain.gain.linearRampToValueAtTime(0, end);
     oscillator.connect(gain);
     gain.connect(context.destination);
     playing.add(oscillator);
     oscillator.onended = () => { playing.delete(oscillator); oscillator.disconnect(); gain.disconnect(); };
     oscillator.start(start);
-    oscillator.stop(start + 0.19);
+    oscillator.stop(end);
   }
   return true;
 }

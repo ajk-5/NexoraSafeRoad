@@ -59,6 +59,7 @@ class IncidentAlert(Schema):
     reminder_count: int
     follow_up_due_at: datetime
     can_remind: bool
+    can_reassign: bool = False
     offered_to: str | None
 
 

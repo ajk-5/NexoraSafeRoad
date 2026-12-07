@@ -65,7 +65,7 @@ export function Settings() {
             <input id="alert-volume" type="range" min="0" max="100" value={Math.round(settings.volume * 100)} onChange={(event) => save({ volume: Number(event.target.value) / 100 })} />
           </label>
           <label className="check"><input type="checkbox" checked={settings.repeat} onChange={(event) => save({ repeat: event.target.checked })} />{t("Repeat until silenced or handled")}</label>
-          <p className="field-hint">{t("Six sharp beeps at the same pitch and volume: slow for low severity, medium for medium, fast for high. When repetition is enabled, bursts repeat every 12, 8 or 4 seconds respectively.")}</p>
+          <p className="field-hint">{t("Low severity plays two rising chimes. Medium plays three quick, ascending beeps. High plays two rapid bursts of three siren-like pulses. With repetition enabled, the sounds repeat every 12, 8 or 4 seconds respectively.")}</p>
           <p className="muted small">{t("New incidents assigned to operators and new alerts for your emergency service trigger the sound. Keep the app open; suspended browsers and sleeping devices cannot guarantee playback.")}</p>
           <div className="settings-actions">
             <label className="field"><span className="field-label">{t("Preview severity")}</span>
